@@ -7,6 +7,7 @@ import { MenuShell } from "./MenuShell";
 import { OfflineSetup, type OfflineProfile } from "./SetupFields";
 import { PublicRooms, RoomLobby, RoomSetup, type RoomForm } from "./OnlineViews";
 import { HowToPlay } from "./HowToPlay";
+import { GameSettingsModal } from "../hud/GameSettingsModal";
 import { GearIcon } from "../icons/GearIcon";
 import { cleanRoomForm, validRoomCode } from './menuValidation';
 
@@ -54,9 +55,9 @@ export function MainMenu(props:Props) {
     }catch(e){console.error('Entry launch failed',e);submitLock.current=false;setLaunchBusy(false);setError(m('operationFailed'));}
   }
   const button=(target:MenuView,label:string,primary=false,hint?:string)=><button key={target} data-menu-target={target} className={primary?'entry-primary':undefined} disabled={busy} onClick={()=>navigate(target)}><strong>{label}</strong>{hint&&<span>{hint}</span>}</button>;
-  const title=active==='lobby'?(props.room?.name||m('waitingRoom')):active==='settings'?t('ui.settings'):active==='how-to-play'?t('ui.howToPlay'):m(titles[active]);
-  return <MenuShell language={props.language} busy={busy} view={active} title={title} onBack={active==='main'?undefined:back}>
-    {active==='main'&&<><nav className="entry-actions entry-home-actions" aria-label={t('ui.title')}>
+  const title=active==='lobby'?(props.room?.name||m('waitingRoom')):active==='how-to-play'?t('ui.howToPlay'):m(titles[active==='settings'?'main':active]);
+  return <MenuShell language={props.language} busy={busy} view={active==='settings'?'main':active} title={title} onBack={active==='main'||active==='settings'?undefined:back}>
+    {(active==='main'||active==='settings')&&<><nav className="entry-actions entry-home-actions" aria-label={t('ui.title')}>
       {button('modes',m('play'),true)}{button('how-to-play',t('ui.howToPlay'))}
     </nav><button data-menu-target="settings" className="entry-settings" onClick={()=>navigate('settings')}><GearIcon size={18}/>{t('ui.settings')}</button></>}
     {active==='modes'&&<div className="entry-actions entry-mode-options">{button('offline',m('offline'),false,m('offlineHint'))}{button('online',m('online'),false,m('onlineHint'))}</div>}
@@ -67,7 +68,7 @@ export function MainMenu(props:Props) {
     {active==='lobby'&&<RoomLobby language={props.language} room={props.room} code={props.roomCode} isHost={props.isHost} busy={busy} onStart={props.onStartRoom} onAddBot={props.onAddBot} connection={props.connection}/>}
     {active==='tutorial'&&<div className="entry-tutorial"><span className="entry-pill">{m('noTimer')}</span><p>{m('tutorialIntro')}</p><button disabled={busy} className="entry-primary" data-action="start-tutorial" onClick={()=>launch(true)}>{m('startTutorial')}</button><p className="entry-muted">{m('tutorialHint')}</p>{button('how-to-play',m('guide'))}</div>}
     {active==='how-to-play'&&<><div className="entry-guide-action">{button('tutorial',m('tutorial'),true)}</div><HowToPlay language={props.language}/></>}
-    {active==='settings'&&props.settings}
+    {active==='settings'&&<GameSettingsModal title={t('ui.settings')} closeLabel={t('ui.close')} onClose={()=>navigate('main')}>{props.settings}</GameSettingsModal>}
     {(error||props.error)&&<p className="entry-error" role="alert">{error||props.error}</p>}
   </MenuShell>;
 }

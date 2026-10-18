@@ -3,7 +3,9 @@ import { createInitialGameState } from "./game/state/initialState";
 import { useGame } from "./hooks/useGame";
 import { useOnlineGame } from "./hooks/useOnlineGame";
 import { GameSettingsModal } from "./components/hud/GameSettingsModal";
-import { GraphicsSettings } from "./components/hud/GraphicsSettings";
+import { SettingsPanel } from "./components/hud/SettingsPanel";
+export { SettingsPanel } from "./components/hud/SettingsPanel";
+import { useFullscreen } from "./components/hud/useFullscreen";
 import { EndGameExperience } from "./components/results/EndGameExperience";
 import { GamePresentation as GameTable } from "./components/table/GamePresentation";
 import { createEntryRequest } from "./components/menu/entryRequest";
@@ -25,9 +27,6 @@ import {
 import { startOnlineGame } from "./services/onlineGameService";
 import { onlineCommand } from "./services/onlineTransport";
 import { useOnlineConnection } from "./hooks/useOnlineConnection";
-import type {
-  LanguageCode,
-} from "./game/state/types";
 
 const GAME_FONT_FAMILY =
   'Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
@@ -62,7 +61,7 @@ function App() {
   const [confirmAction, setConfirmAction] = useState<"restart" | "exit" | null>(
     null
   );
-  const [isFullscreenMode, setIsFullscreenMode] = useState(false);
+  const {isFullscreenMode,toggleFullscreenMode} = useFullscreen();
   const t = (key: string, params?: Record<string, string | number | undefined>) =>
     translate(state.language, key, params);
   const onlineGame = useOnlineGame({
@@ -72,32 +71,6 @@ function App() {
     sound: state.sound,
     connection,clockOffset,
   });
-
-  useEffect(() => {
-    const syncFullscreenMode = () => {
-      setIsFullscreenMode(Boolean(document.fullscreenElement));
-    };
-
-    document.addEventListener("fullscreenchange", syncFullscreenMode);
-    return () => {
-      document.removeEventListener("fullscreenchange", syncFullscreenMode);
-    };
-  }, []);
-
-  const toggleFullscreenMode = () => {
-    if (isFullscreenMode) {
-      setIsFullscreenMode(false);
-      if (document.fullscreenElement) {
-        const exitRequest = document.exitFullscreen?.();
-        void exitRequest?.catch(() => undefined);
-      }
-      return;
-    }
-
-    setIsFullscreenMode(true);
-    const fullscreenRequest = document.documentElement.requestFullscreen?.();
-    void fullscreenRequest?.catch(() => undefined);
-  };
 
   useEffect(() => {
     if (!onlineRoomCode) return;
@@ -363,71 +336,6 @@ function App() {
 }
 
 const menuResponsiveStyles = `
-  .volume-slider {
-    appearance: none;
-    width: 100%;
-    height: 18px;
-    border-radius: 999px;
-    background: linear-gradient(180deg, rgba(18,0,47,.95), rgba(18,0,47,.95));
-    border: 1px solid rgba(168,85,247,.28);
-    box-shadow: inset 0 2px 8px rgba(0,0,0,.45), 0 0 18px rgba(95,34,200,.14);
-    cursor: pointer;
-    padding: 0;
-  }
-
-  .volume-slider::-webkit-slider-runnable-track {
-    height: 18px;
-    border-radius: 999px;
-    background: linear-gradient(90deg, rgba(95,34,200,.96), rgba(139,61,241,.9));
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.2);
-  }
-
-  .volume-slider::-webkit-slider-thumb {
-    appearance: none;
-    width: 28px;
-    height: 28px;
-    margin-top: -5px;
-    border-radius: 999px;
-    border: 3px solid rgba(255,255,255,.86);
-    background: radial-gradient(circle at 35% 30%, #ffffff, #a855f7 38%, #5f22c8 100%);
-    box-shadow: 0 0 18px rgba(139,61,241,.82), 0 8px 18px rgba(0,0,0,.32);
-  }
-
-  .volume-slider::-moz-range-track {
-    height: 18px;
-    border-radius: 999px;
-    background: linear-gradient(90deg, rgba(95,34,200,.96), rgba(139,61,241,.9));
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.2);
-  }
-
-  .volume-slider::-moz-range-thumb {
-    width: 24px;
-    height: 24px;
-    border-radius: 999px;
-    border: 3px solid rgba(255,255,255,.86);
-    background: radial-gradient(circle at 35% 30%, #ffffff, #a855f7 38%, #5f22c8 100%);
-    box-shadow: 0 0 18px rgba(139,61,241,.82), 0 8px 18px rgba(0,0,0,.32);
-  }
-
-  .language-switch {
-    position: relative;
-  }
-
-  .language-option {
-    transform: scale(.98);
-    opacity: .72;
-    transition: flex .2s ease, transform .2s ease, opacity .2s ease, box-shadow .2s ease, border-color .2s ease, background .2s ease;
-  }
-
-  .language-option--active {
-    flex: 1.28 !important;
-    transform: scale(1);
-    opacity: 1;
-    border-color: rgba(139,61,241,.95) !important;
-    background: linear-gradient(180deg, #8b3df1, #5f22c8) !important;
-    box-shadow: 0 12px 24px rgba(0,0,0,.32), 0 0 18px rgba(95,34,200,.45), inset 0 1px 0 rgba(255,255,255,.22) !important;
-  }
-
   .profile-modal-overlay {
     background:
       radial-gradient(circle at 50% 22%, rgba(43,11,99,.2), transparent 24%),
@@ -1170,144 +1078,6 @@ const menuResponsiveStyles = `
     }
   }
 `;
-
-interface SettingsPanelProps {
-  inMatch?: boolean;
-  canManageMatch: boolean;
-  isFullscreenMode: boolean;
-  language: LanguageCode;
-  soundVolume: number;
-  onChangeLanguage: (language: LanguageCode) => void;
-  onChangeSoundVolume: (volume: number) => void;
-  onToggleFullscreen?: () => void;
-  onRequestRestart?: () => void;
-  onRequestExit?: () => void;
-  onRequestLeaveOnline?: () => void;
-  t: (key: string, params?: Record<string, string | number | undefined>) => string;
-}
-
-export function SettingsPanel({
-  inMatch = false,
-  canManageMatch,
-  isFullscreenMode,
-  language,
-  soundVolume,
-  onChangeLanguage,
-  onChangeSoundVolume,
-  onToggleFullscreen,
-  onRequestRestart,
-  onRequestExit,
-  onRequestLeaveOnline,
-  t,
-}: SettingsPanelProps) {
-  return (
-    <div className={inMatch ? "hud-settings-content" : undefined} style={styles.settingsPanel}>
-      <p style={styles.modalText}>{t("ui.settingsHint")}</p>
-
-      <div style={styles.settingBlock}>
-        <div style={styles.settingHeader}>
-          <span style={styles.label}>{t("ui.sound")}</span>
-          <strong style={styles.settingValue}>{Math.round(soundVolume * 100)}%</strong>
-        </div>
-        <input
-          aria-label={t("ui.sound")}
-          className="volume-slider"
-          type="range"
-          min={0}
-          max={100}
-          value={Math.round(soundVolume * 100)}
-          onChange={(event) => onChangeSoundVolume(Number(event.target.value) / 100)}
-          style={styles.slider}
-        />
-      </div>
-
-      {inMatch && <GraphicsSettings language={language}/>}
-
-      <div style={styles.settingBlock}>
-        <span style={styles.label}>{t("ui.language")}</span>
-        <div className="language-switch" style={styles.languageRow}>
-          <button
-            type="button"
-            className={`language-option ${
-              language === "pt-BR" ? "language-option--active" : ""
-            }`}
-            style={{
-              ...styles.languageButton,
-            }}
-            onClick={() => onChangeLanguage("pt-BR")}
-          >
-            {t("ui.portuguese")}
-          </button>
-          <button
-            type="button"
-            className={`language-option ${
-              language === "en" ? "language-option--active" : ""
-            }`}
-            style={{
-              ...styles.languageButton,
-            }}
-            onClick={() => onChangeLanguage("en")}
-          >
-            {t("ui.english")}
-          </button>
-          <button
-            type="button"
-            className={`language-option ${
-              language === "es" ? "language-option--active" : ""
-            }`}
-            style={{
-              ...styles.languageButton,
-            }}
-            onClick={() => onChangeLanguage("es")}
-          >
-            {t("ui.spanish")}
-          </button>
-        </div>
-      </div>
-
-      <div style={styles.matchActions}>
-        <button
-          type="button"
-          style={{ ...styles.matchActionButton, ...styles.fullscreenActionButton }}
-          onClick={onToggleFullscreen}
-        >
-          {isFullscreenMode ? t("ui.exitFullscreen") : t("ui.enterFullscreen")}
-        </button>
-      </div>
-
-      {canManageMatch && (
-        <div style={styles.matchActions}>
-          <button
-            type="button"
-            style={{ ...styles.matchActionButton, ...styles.restartActionButton }}
-            onClick={onRequestRestart}
-          >
-            {t("ui.restartGame")}
-          </button>
-          <button
-            type="button"
-            style={{ ...styles.matchActionButton, ...styles.exitActionButton }}
-            onClick={onRequestExit}
-          >
-            {t("ui.exitGame")}
-          </button>
-        </div>
-      )}
-
-      {onRequestLeaveOnline && (
-        <div style={styles.matchActions}>
-          <button
-            type="button"
-            style={{ ...styles.matchActionButton, ...styles.exitActionButton }}
-            onClick={onRequestLeaveOnline}
-          >
-            {t("online.leaveMatch")}
-          </button>
-        </div>
-      )}
-    </div>
-  );
-}
 
 const styles: Record<string, CSSProperties> = {
   finalScreen: {
@@ -2053,13 +1823,6 @@ const styles: Record<string, CSSProperties> = {
     padding: "4px 8px",
   },
 
-  label: {
-    fontSize: "13px",
-    fontWeight: 800,
-    color: "#dac7ff",
-    letterSpacing: ".02em",
-  },
-
   input: {
     width: "100%",
     height: "100%",
@@ -2317,115 +2080,6 @@ const styles: Record<string, CSSProperties> = {
     margin: "12px 0 0",
     color: "rgba(255,255,255,.82)",
     lineHeight: 1.5,
-  },
-
-  settingsPanel: {
-    display: "flex",
-    flexDirection: "column",
-    gap: "18px",
-  },
-
-  settingBlock: {
-    display: "flex",
-    flexDirection: "column",
-    gap: "12px",
-    padding: "12px",
-    borderRadius: "14px",
-    background: "rgba(18,0,47,.34)",
-    border: "1px solid rgba(168,85,247,.12)",
-  },
-
-  settingHeader: {
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: "12px",
-  },
-
-  settingValue: {
-    color: "#dac7ff",
-    fontSize: "13px",
-    padding: "3px 8px",
-    borderRadius: "999px",
-    background: "rgba(168,85,247,.12)",
-  },
-
-  slider: {
-    width: "100%",
-    cursor: "pointer",
-  },
-
-  languageRow: {
-    display: "flex",
-    gap: "8px",
-    padding: "5px",
-    borderRadius: "15px",
-    background: "rgba(18,0,47,.58)",
-    border: "1px solid rgba(168,85,247,.18)",
-    boxShadow: "inset 0 1px 8px rgba(0,0,0,.35)",
-  },
-
-  languageButton: {
-    flex: 1,
-    height: "42px",
-    borderRadius: "11px",
-    border: "1px solid transparent",
-    background: "transparent",
-    color: "rgba(255,255,255,.78)",
-    fontWeight: 800,
-    cursor: "pointer",
-  },
-
-  languageButtonActive: {
-    border: "1px solid rgba(139,61,241,.9)",
-    background: "linear-gradient(180deg, #5f22c8, #2b0b63)",
-    color: "white",
-    boxShadow: "0 10px 20px rgba(0,0,0,.24)",
-  },
-
-  matchActions: {
-    display: "grid",
-    gridTemplateColumns: "1fr",
-    gap: "10px",
-    marginTop: "6px",
-  },
-
-  matchActionButton: {
-    position: "relative",
-    height: "46px",
-    padding: "0 16px",
-    borderRadius: "14px",
-    color: "white",
-    fontSize: "14px",
-    fontWeight: 900,
-    letterSpacing: ".01em",
-    cursor: "pointer",
-    overflow: "hidden",
-    transition: "transform .16s ease, border-color .16s ease, box-shadow .16s ease",
-  },
-
-  fullscreenActionButton: {
-    border: "1px solid rgba(139,61,241,.52)",
-    background:
-      "linear-gradient(180deg, rgba(95,34,200,.42), rgba(26,6,66,.86))",
-    boxShadow:
-      "0 12px 24px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.12), 0 0 18px rgba(95,34,200,.14)",
-  },
-
-  restartActionButton: {
-    border: "1px solid rgba(168,85,247,.32)",
-    background:
-      "linear-gradient(180deg, rgba(43,11,99,.88), rgba(26,6,66,.94))",
-    boxShadow:
-      "0 10px 22px rgba(0,0,0,.2), inset 0 1px 0 rgba(255,255,255,.08)",
-  },
-
-  exitActionButton: {
-    border: "1px solid rgba(255,88,112,.5)",
-    background:
-      "linear-gradient(180deg, rgba(126,24,55,.92), rgba(78,15,39,.94))",
-    boxShadow:
-      "0 12px 24px rgba(70,0,20,.24), inset 0 1px 0 rgba(255,255,255,.1), 0 0 18px rgba(255,70,100,.12)",
   },
 
   dangerButton: {

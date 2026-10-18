@@ -1,3 +1,4 @@
+import { restoreUserPreferences, userPreferences, subscribeUserPreferences } from "../components/hud/userPreferences";
 import { useCallback, useEffect, useLayoutEffect, useReducer, useRef, useState } from "react";
 import { gameReducer } from "../game/state/gameReducer";
 import { createInitialGameState, initialGameState } from "../game/state/initialState";
@@ -232,7 +233,7 @@ export function useGame(options: {
   prepareInitialState?: (state: GameState) => GameState;
   initialSettings?: Pick<GameState, 'language' | 'sound'>;
 } = {}) {
-  const [state, dispatch] = useReducer(gameReducer, { ...initialGameState, ...options.initialSettings });
+  const [state, dispatch] = useReducer(gameReducer, { ...initialGameState, ...options.initialSettings }, restoreUserPreferences);
   const autoDrawKeyRef = useRef<string | null>(null);
   const dealTimeoutIdsRef = useRef<number[]>([]);
   const noticeTimeoutRef = useRef<number | null>(null);
@@ -242,6 +243,16 @@ export function useGame(options: {
   const passingTurnRef = useRef<string | null>(null);
   const mountedRef = useRef(true);
   const latestStateRef = useRef(state);
+  const preferencesSource=useRef(Symbol('game-preferences'));
+  useEffect(()=>subscribeUserPreferences(source=>{
+    if(source===preferencesSource.current)return;
+    const saved=userPreferences.read(),current=latestStateRef.current;
+    if(saved.language&&saved.language!==current.language)dispatch({type:'SET_LANGUAGE',payload:saved.language});
+    if(saved.volume!==undefined&&saved.volume!==current.sound.effectsVolume){
+      dispatch({type:'SET_MUSIC_VOLUME',payload:saved.volume});
+      dispatch({type:'SET_EFFECTS_VOLUME',payload:saved.volume});
+    }
+  }),[]);
   const [drawAnimation, setDrawAnimation] = useState<DrawAnimation>(null);
   const [floatingNotice, setFloatingNotice] = useState<FloatingNotice>(null);
 
@@ -1416,11 +1427,13 @@ export function useGame(options: {
 
   const setLanguage = (language: LanguageCode) => {
     dispatch({ type: "SET_LANGUAGE", payload: language });
+    userPreferences.write({language},preferencesSource.current);
   };
 
   const setSoundVolume = (volume: number) => {
     dispatch({ type: "SET_MUSIC_VOLUME", payload: volume });
     dispatch({ type: "SET_EFFECTS_VOLUME", payload: volume });
+    userPreferences.write({volume:Math.max(0,Math.min(1,volume))},preferencesSource.current);
   };
 
   const toggleCardSelection = (cardId: string) => {

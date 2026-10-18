@@ -1,11 +1,15 @@
 import type { LanguageCode } from '../../game/state/types';
-import { sceneText } from '../../three/text';
+import { useId } from 'react';
+import { translate } from '../../i18n';
 import { setGraphicsQuality,useGraphicsQuality } from './graphicsPreference';
-import './hud.css';
 
-export function GraphicsSettings({language}:{language:LanguageCode}) {
-  const low=useGraphicsQuality();const text=sceneText(language);
-  return <fieldset className="hud-graphics"><legend>{language==='pt-BR'?'Gráficos':language==='es'?'Gráficos':'Graphics'}</legend>
-    <span>{text.quality}</span><div>{([true,false] as const).map(value=><label key={String(value)}><input type="radio" name="graphics-quality" checked={low===value} onChange={()=>setGraphicsQuality(value)}/><span>{value?text.low:text.standard}</span></label>)}</div>
-  </fieldset>;
+export function GraphicsSettings({language,id}:{language:LanguageCode;id?:string}) {
+  const low=useGraphicsQuality();
+  const selectId=useId();
+  return <div className="settings-graphics"><label htmlFor={selectId} id={id}>{translate(language,'settings.graphicsQuality')}</label>
+    <select id={selectId} value={low?'low':'standard'} onChange={event=>setGraphicsQuality(event.target.value==='low')}>
+      <option value="low">{translate(language,'settings.low')}</option>
+      <option value="standard">{translate(language,'settings.high')}</option>
+    </select>
+  </div>;
 }

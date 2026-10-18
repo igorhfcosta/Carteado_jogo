@@ -1,5 +1,7 @@
+import { settingsMessages } from "./settings";
 import { menuMessages } from "./menu";
 export const es = {
+  settings: settingsMessages["es"],
   menu: menuMessages["es"],
   ui: {
     title: "Carteado de la Probabilidad",
