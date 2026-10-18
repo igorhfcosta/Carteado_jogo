@@ -1,0 +1,23 @@
+.tutorial-layer{position:fixed;inset:0;z-index:60;pointer-events:none;font-family:Inter,system-ui,sans-serif;color:#f5eaff}
+.tutorial-card{position:absolute;bottom:238px;left:50%;transform:translateX(-50%);width:min(370px,calc(100vw - 24px));max-height:calc(100dvh - 130px);overflow:auto;padding:17px 20px;background:linear-gradient(135deg,#2c1942f7,#170e26fa);border:1px solid #c69be47a;border-radius:15px;box-shadow:0 12px 35px #0006;pointer-events:auto;outline-offset:3px}
+.tutorial-card[data-target="dice"]{top:100px;bottom:auto;left:calc(clamp(184px,16vw,246px) + 36px);transform:none;width:320px}
+.tutorial-card[data-target="decks"]{left:auto;right:calc(clamp(184px,16vw,246px) + 28px);bottom:250px;transform:none;width:310px}
+.tutorial-card-heading{display:flex;align-items:center;justify-content:space-between;color:#cfabea;font-size:10px;letter-spacing:.08em;text-transform:uppercase}
+.tutorial-card h2{font-size:17px;line-height:1.3;margin:7px 0}
+.tutorial-card p{font-size:13px;line-height:1.55;margin:0 0 10px;color:#e2d3ee}
+.tutorial-layer button{font:inherit;color:inherit;cursor:pointer;border:1px solid #b78bd557;border-radius:8px;background:#352044;padding:8px 12px}
+.tutorial-layer button:focus-visible{outline:2px solid #efccff;outline-offset:3px}
+.tutorial-card-heading button{padding:0;width:28px;height:25px;font-size:18px}
+.tutorial-layer .tutorial-continue{font-size:12px;background:#7440a8;min-height:36px}
+.tutorial-layer .tutorial-skip{border:0;background:transparent;font-size:10px;margin-left:8px;text-decoration:underline}
+.tutorial-tools{position:absolute;top:78px;left:16px;display:flex;gap:7px;pointer-events:auto}
+.tutorial-tools button{font-size:11px;padding:6px 10px;background:#21122fed}
+/* The additional tool occupies the existing gap above the dice panel. */
+.tutorial-session .game3d .hud-compact .dice-card-slot{margin-top:26px}
+[data-tutorial-highlight="true"]{outline:2px dashed #e3bcff!important;outline-offset:5px;box-shadow:0 0 16px #b16aff55!important}
+.tutorial-faq details{border-bottom:1px solid #bd8de43b;padding:12px 0;font-size:13px;line-height:1.55}
+.tutorial-faq summary{cursor:pointer;color:#eed9ff;font-weight:650}
+.tutorial-faq p{color:#d6c7e2;margin:10px 0 0}
+@media(max-width:900px){.tutorial-card{bottom:245px;width:min(340px,calc(100vw - 24px))}.tutorial-card[data-target="dice"]{left:190px;width:290px}.tutorial-card[data-target="decks"]{right:185px;width:290px}}
+@media(max-width:600px){.tutorial-card,.tutorial-card[data-target="dice"],.tutorial-card[data-target="decks"]{top:250px;bottom:auto;left:12px;right:12px;transform:none;width:auto;max-height:220px;padding:12px 15px}.tutorial-card h2{font-size:14px}.tutorial-card p{font-size:12px;line-height:1.4}.tutorial-tools{top:119px;left:10px}.tutorial-session .game3d .hud-compact .dice-card-slot{margin-top:22px}.tutorial-card[data-target="decks"]{top:145px}}
+@media(max-height:600px) and (min-width:601px){.tutorial-card,.tutorial-card[data-target="dice"],.tutorial-card[data-target="decks"]{top:88px;bottom:auto;left:auto;right:16px;transform:none;width:280px;max-height:calc(100dvh - 180px)}}

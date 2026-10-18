@@ -1,0 +1,18 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function authenticated() { return request.auth != null; }
+    function participant(code) {
+      return authenticated() && request.auth.uid in get(/databases/$(database)/documents/onlineRooms/$(code)).data.players
+        && get(/databases/$(database)/documents/onlineRooms/$(code)).data.players[request.auth.uid].isBot == false
+        && get(/databases/$(database)/documents/onlineRooms/$(code)).data.players[request.auth.uid].get('departed', false) == false;
+    }
+    match /publicRooms/{code} { allow read: if authenticated(); allow write: if false; }
+    match /onlineRooms/{code} {
+      allow get: if participant(code);
+      allow list, write: if false;
+      match /hands/{uid} { allow get: if authenticated() && request.auth.uid == uid && participant(code); allow list, write: if false; }
+    }
+    match /{document=**} { allow read, write: if false; }
+  }
+}

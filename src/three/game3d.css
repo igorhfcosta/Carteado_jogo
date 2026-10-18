@@ -1,0 +1,299 @@
+.game3d {
+  --hud-width: clamp(184px, 16vw, 246px);
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  background: #110b1c;
+  color: #f6efff;
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  isolation: isolate;
+}
+.game3d button, .game3d select { font: inherit; }
+.game3d button:focus-visible, .game3d select:focus-visible, .scene-mode-switch:focus-visible {
+  outline: 2px solid #e1bdff !important;
+  outline-offset: 5px;
+}
+.game3d button:disabled { cursor: not-allowed; }
+/* The scene follows the viewport, independently of the HUD's minimum height.
+   Keep full coverage in portrait/landscape without reserving empty UI bands. */
+.entry-game-stage--game { position: fixed; inset: 0; min-height: 0; overflow: hidden; }
+.game3d-content { position: absolute; inset: 0; overflow: hidden; }
+.game3d-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; }
+.game3d-canvas > canvas { display: block; width: 100% !important; height: 100% !important; touch-action: none; }
+.game3d-vignette { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(0deg,#080510c9,transparent 24%,transparent 80%,#08051040); }
+.game3d-brand { position: absolute; top: 22px; left: 50%; transform: translateX(-50%); font-size: 9px; font-weight: 600; letter-spacing: .22em; color: #bfa4d58c; white-space: nowrap; pointer-events: none; }
+.game3d-left { position: absolute; z-index: 20; top: 16px; bottom: 52px; left: 16px; width: var(--hud-width); pointer-events: none; }
+.game3d-right { position: absolute; z-index: 20; top: 100px; bottom: 52px; right: 16px; width: var(--hud-width); pointer-events: none; }
+.game3d-left button, .game3d-right button, .game3d-left .dice-card, .game3d-left .tips-panel, .game3d-right .log-block { pointer-events: auto; }
+.game3d .side-panel-left { grid-template-rows: auto auto auto minmax(56px,1fr) !important; gap: 22px !important; }
+.game3d .side-left-top-row { grid-template-columns: 45px 1fr !important; gap: 9px !important; }
+.game3d .side-left-top-row > button { width: 45px !important; height: 52px !important; border-radius: 14px !important; border-width: 1px !important; }
+.game3d .side-left-top-row > div { padding: 10px !important; height: 74px !important; }
+.game3d .side-left-top-row strong { font-size: 15px !important; max-width: 115px; overflow: hidden; text-overflow: ellipsis; }
+.game3d .dice-card-slot { min-height: 0 !important; }
+.game3d .dice-card { max-height: 252px !important; padding: 18px 14px !important; background: #160d25e6 !important; border-color: #a669d444 !important; }
+.game3d .dice-card:has(button:disabled) { opacity: .82 !important; }
+.game3d .dice-card button:disabled { opacity: .55 !important; }
+.game3d .dice-grid { gap: 17px !important; }
+.game3d .dice-grid img { width: 48px !important; height: 48px !important; }
+.game3d .dice-card button[aria-pressed="true"] { outline: 1px solid #d5a0ff; outline-offset: 5px; border-radius: 9px; }
+.game3d .tips-panel { background: #160d25e6 !important; border-color: #a669d444 !important; }
+.game3d .tips-panel p { text-align: left !important; justify-content: flex-start !important; line-height: 1.5 !important; }
+.game3d .log-block { background: #160d25e6 !important; border-color: #a669d444 !important; min-height: 150px !important; max-height: 260px; }
+.game3d .right-middle-area { justify-content: flex-start; }
+.game3d .log-list { pointer-events: auto; }
+.game3d .primary-action-area, .game3d .roll-area { min-height: 0 !important; }
+.game3d .primary-action-area button, .game3d .roll-area button { min-height: 52px !important; font-size: 15px !important; border-radius: 13px !important; }
+.game3d .player-hand { bottom: 12px !important; min-width: 0 !important; width: max-content; max-width: 100%; }
+.game3d-hand-zone { position: absolute; z-index: 15; left: calc(var(--hud-width) + 30px); right: calc(var(--hud-width) + 30px); bottom: 0; height: 215px; pointer-events: none; }
+.game3d .player-hand-card { width: clamp(78px, 7.8vw, 124px) !important; height: clamp(117px, 11.7vw, 186px) !important; flex-shrink: 0; pointer-events: auto; border-radius: 10px !important; }
+.game3d .player-hand-card + .player-hand-card { margin-left: -34px !important; }
+.game3d .player-hand-card:disabled { cursor: default; }
+.game3d .player-hand--dense { width: 100%; overflow-x: auto; padding: 24px 8px 18px; justify-content: flex-start !important; pointer-events: auto; bottom: 50px !important; scrollbar-width: thin; scrollbar-color: #80539d #160d25; }
+.game3d .player-hand--dense .player-hand-card { flex-shrink: 0; }
+.game3d .player-hand--dense .player-hand-card + .player-hand-card { margin-left: -10px !important; }
+.game3d .player-hand--dense .player-hand-card[aria-pressed="true"] { translate: 0 -12px; }
+.game3d-local-badge { display: flex; position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); align-items: center; gap: 11px; min-width: 170px; padding: 8px 17px 8px 9px; background: #180d26f5; border: 1px solid #9563b754; border-radius: 15px; box-shadow: 0 8px 20px #0005; }
+.game3d-local-badge img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; border: 1px solid #ae68e0; }
+.game3d-local-badge strong, .game3d-local-badge span { display: block; }
+.game3d-local-badge strong { font-size: 17px; }
+.game3d-local-badge span { font-size: 12px; color: #baa1ce; margin-top: 2px; }
+.game3d-local-badge .game3d-turn-dot { width: 6px; height: 6px; border-radius: 50%; background: #665475; margin-left: auto; }
+.game3d-local-badge .game3d-turn-dot.is-active { background: #d8b3ff; box-shadow: 0 0 8px #a15ef3; }
+.game3d-status { position: absolute; top: 58%; left: 50%; transform: translateX(-50%); z-index: 12; text-align: center; font-size: 13px; color: #e8d7f5; pointer-events: none; }
+.game3d-result { display: inline-flex; gap: 8px; align-items: center; padding: 8px 14px; white-space: nowrap; background: #180e27ee; border: 1px solid #8351b461; border-radius: 12px; font-size: 11px; }
+.game3d-result b { color: #fff; font-size: 16px; }
+.game3d-result strong { font-size: 21px; color: #e0b7ff; }
+.game3d-notice { position: absolute; top: 22%; left: 50%; transform: translateX(-50%); z-index: 25; padding: 10px 20px; background: #211033ed; border: 1px solid #b789d760; border-radius: 12px; font-size: 13px; text-align: center; animation: scene-notice-in .3s ease-out; pointer-events: none; }
+.game3d-effect-reveal { position: absolute; left: 50%; top: 34%; transform: translateX(-50%); z-index: 26; display: grid; justify-items: center; gap: 12px; pointer-events: none; }
+.game3d-effect-reveal img { width: 125px; border-radius: 9px; box-shadow: 0 12px 40px #0008; }
+.game3d-effect-reveal p { background: #241034f0; padding: 8px 15px; border-radius: 9px; font-size: 12px; text-align: center; max-width: 280px; }
+.game3d-quality { position: absolute; right: 18px; bottom: 13px; display: flex; align-items: center; gap: 8px; z-index: 25; font-size: 10px; color: #b5a0c5; }
+.game3d-quality select { color: #e5d8ef; background: #1c122a; border: 1px solid #8055a24d; border-radius: 7px; font-size: 11px; padding: 5px 7px; }
+.scene-mode-switch { position: fixed; left: 18px; bottom: 12px; z-index: 500; display: flex; align-items: center; gap: 7px; color: #d6c2e6; background: #1a1029ed; border: 1px solid #9164ab55; padding: 7px 11px; border-radius: 8px; font: 11px Inter,system-ui,sans-serif; cursor: pointer; }
+.scene-mode-switch:disabled { opacity: .45; cursor: wait; }
+.scene-loading { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 18px; position: absolute; inset: 0; min-height: 100dvh; padding: 30px; text-align: center; background: #110b1c; color: #ded0ec; font: 15px system-ui,sans-serif; }
+.scene-loading button { padding: 12px 22px; color: white; border: 1px solid #9d65dc; background: #49236c; border-radius: 10px; cursor: pointer; }
+.scene-caption { white-space: nowrap; color: #e5d2fa; font: 13px system-ui,sans-serif; }
+@keyframes scene-notice-in { from { opacity: 0; translate: 0 -7px; } to { opacity: 1; translate: 0 0; } }
+@media (max-height: 740px) and (min-width: 901px) {
+  .game3d .side-panel-left { gap: 12px !important; }
+  .game3d .dice-card { padding: 12px !important; }
+  .game3d .dice-grid { gap: 10px !important; }
+  .game3d .dice-grid img { width: 35px !important; height: 35px !important; }
+  .game3d .tips-panel { padding: 10px 12px !important; }
+  .game3d .player-hand-card { width: 87px !important; height: 131px !important; }
+  .game3d .log-block { max-height: 210px; }
+}
+@media (max-width: 1100px) {
+  .game3d { --hud-width: 184px; }
+  .game3d .side-left-top-row { grid-template-columns: 37px 1fr !important; }
+  .game3d .side-left-top-row > button { width: 37px !important; }
+  .game3d .side-left-top-row > div { padding: 8px !important; }
+  .game3d .side-left-top-row strong { font-size: 13px !important; }
+  .game3d .scene-player-label { min-width: 100px !important; padding: 5px 8px !important; }
+  .game3d .player-hand-card + .player-hand-card { margin-left: -38px !important; }
+}
+@media (max-width: 900px) {
+  .game3d { --hud-width: 165px; }
+  .game3d-left { top: 10px; left: 10px; bottom: 68px; width: 165px; }
+  .game3d-right { top: 86px; right: 10px; bottom: 68px; width: 165px; }
+  .game3d .side-panel-left { gap: 12px !important; }
+  .game3d .side-left-top-row { grid-template-columns: 34px 1fr !important; gap: 7px !important; }
+  .game3d .side-left-top-row > button { width: 34px !important; height: 44px !important; }
+  .game3d .side-left-top-row > div { height: 65px !important; }
+  .game3d .side-left-top-row strong { max-width: 72px; }
+  .game3d .dice-card { padding: 12px 9px !important; }
+  .game3d .dice-grid { gap: 10px !important; }
+  .game3d .dice-grid img { width: 32px !important; height: 32px !important; }
+  .game3d .dice-grid span { font-size: 13px !important; }
+  .game3d .tips-panel { padding: 10px !important; }
+  .game3d .tips-panel p { font-size: 11px !important; }
+  .game3d .log-block { max-height: 185px; padding: 10px !important; }
+  .game3d .log-list { font-size: 11px; }
+  .game3d .primary-action-area button, .game3d .roll-area button { font-size: 12px !important; padding: 10px !important; }
+  .game3d-hand-zone { left: 130px; right: 130px; bottom: 55px; }
+  .game3d .player-hand-card { width: 82px !important; height: 123px !important; }
+  .game3d-brand { display: none; }
+}
+@media (max-width: 600px) {
+  .game3d { min-height: 0; }
+  .game3d-left { inset: 10px auto 65px 10px; width: 175px; }
+  .game3d-right { inset: 86px 10px 65px auto; width: 120px; }
+  .game3d .side-left-top-row { grid-template-columns: 34px 1fr !important; }
+  .game3d .dice-card-slot { position: absolute; top: 83px; left: 0; width: 135px; }
+  .game3d .dice-card { padding: 9px !important; }
+  .game3d .dice-card > span { font-size: 10px !important; margin-bottom: 9px !important; }
+  .game3d .dice-grid { grid-template-columns: repeat(4,1fr) !important; gap: 7px !important; }
+  .game3d .dice-grid img { width: 22px !important; height: 25px !important; }
+  .game3d .dice-grid span { font-size: 10px !important; }
+  .game3d .dice-card button[aria-pressed="true"] { outline-offset: 2px; }
+  .game3d .selected-dice-row img { width: 26px !important; height: 26px !important; }
+  .game3d-left .tips-panel { position: absolute; bottom: 57px; left: 0; width: calc(100vw - 20px); display: grid; grid-template-columns: 1fr 90px; gap: 5px 12px !important; }
+  .game3d-left .tips-panel > div:first-child { grid-column: 1 / -1; }
+  .game3d-left .tips-panel p { min-height: 28px !important; font-size: 11px !important; }
+  .game3d .side-panel-left { display: flex !important; flex-direction: column; }
+  .game3d .roll-area { margin-top: auto; width: calc(50vw - 16px); }
+  .game3d .primary-action-area { width: calc(50vw - 16px); align-self: flex-end; }
+  .game3d .mobile-log-toggle { display: flex !important; pointer-events: auto; min-height: 35px !important; font-size: 11px !important; }
+  .game3d .right-middle-area { display: none !important; }
+  .game3d .right-middle-area--open { display: flex !important; position: absolute; top: 43px; right: 0; width: 240px; }
+  .game3d .primary-action-area { margin-top: auto; }
+  .game3d .floating-site-menu { right: 8px; top: 13px; }
+  .game3d .floating-site-menu__pill { gap: 6px; padding: 6px 8px 6px 12px; }
+  .game3d .floating-site-menu__title { font-size: 11px; }
+  .game3d .floating-site-menu__button { width: 29px; height: 34px; }
+  .game3d .scene-player-label { min-width: 85px !important; gap: 5px !important; }
+  .game3d .scene-player-label strong { font-size: 10px !important; }
+  .game3d .scene-player-label img { width: 21px; height: 21px; }
+  .game3d .scene-zone-label { font-size: 7px !important; padding: 3px 5px !important; }
+  .game3d .scene-deck-count { min-width: 28px !important; font-size: 11px !important; padding: 2px 7px !important; }
+  .game3d-hand-zone { left: 8px; right: 8px; bottom: 242px; height: 125px; }
+  .game3d .player-hand-card { width: 68px !important; height: 102px !important; }
+  .game3d .player-hand-card + .player-hand-card { margin-left: -34px !important; }
+  .game3d-local-badge { padding: 5px 11px 5px 7px; min-width: 125px; bottom: 0; border-radius: 10px; gap: 8px; }
+  .game3d-local-badge img { width: 29px; height: 29px; }
+  .game3d-local-badge strong { font-size: 13px; }
+  .game3d-local-badge span { font-size: 10px; }
+  .game3d-status { top: 51%; width: 80%; font-size: 11px; }
+  .game3d-result { font-size: 9px; gap: 5px; padding: 5px 9px; }
+  .game3d-result b { font-size: 13px; }
+  .game3d-result strong { font-size: 16px; }
+  .game3d-quality { right: 10px; bottom: 17px; }
+  .game3d-quality > span { display: none; }
+  .scene-mode-switch { bottom: 17px; left: 10px; }
+  .game3d-notice { top: 25%; width: 70%; padding: 8px 12px; font-size: 11px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .game3d *, .game3d *::before, .game3d *::after { animation: none !important; transition: none !important; }
+}
+
+/* Library composition: compact controls, quiet materials and an adaptive foreground fan. */
+.game3d { --hud-width: clamp(168px, 14vw, 202px); background: #191612; }
+.game3d-vignette { background: linear-gradient(0deg,#0c090db8,transparent 21%,transparent 82%,#100d1030); }
+.game3d-left { top: 16px; bottom: 48px; }
+.game3d-right { top: 94px; bottom: 48px; }
+.game3d .side-panel-left { gap: 14px !important; }
+.game3d .dice-card { padding: 12px !important; background: #17121fd9 !important; border-color: #8d729934 !important; }
+.game3d .dice-grid { gap: 10px 16px !important; }
+.game3d .dice-grid img { width: 36px !important; height: 36px !important; }
+.game3d .dice-grid span { font-size: 13px !important; }
+.game3d .tips-panel, .game3d .log-block { background: #17121fd9 !important; border-color: #8d729934 !important; box-shadow: 0 8px 20px #0002 !important; }
+.game3d .tips-panel p { font-size: 11px !important; line-height: 1.4 !important; }
+.game3d .log-block { max-height: 210px; min-height: 120px !important; padding: 12px 10px !important; }
+.game3d .log-list > div > div:last-child > div { font-size: 10px !important; padding: 6px 8px !important; }
+.game3d .side-left-top-row > div { height: 66px !important; background: #1b1325e8 !important; box-shadow: none !important; }
+.game3d .side-left-top-row > button { box-shadow: 0 0 12px #8652ad30 !important; }
+.game3d .primary-action-area button, .game3d .roll-area button { font-size: 13px !important; min-height: 46px !important; padding: 11px !important; }
+.game3d-hand-zone { left: calc(var(--hud-width) + 24px); right: calc(var(--hud-width) + 24px); height: 180px; bottom: 0; }
+.game3d .player-hand { --card-width: 96px; --card-overlap: 26px; bottom: 30px !important; }
+.game3d .player-hand[data-density="medium"] { --card-width: 88px; --card-overlap: 32px; }
+.game3d .player-hand[data-density="compact"] { --card-width: 78px; --card-overlap: 38px; }
+.game3d .player-hand[data-density="dense"] { --card-width: 74px; --card-overlap: 44px; }
+.game3d .player-hand .player-hand-card { width: var(--card-width) !important; height: calc(var(--card-width) * 1.5) !important; border-radius: 8px !important; transition-duration: .2s !important; }
+.game3d .player-hand .player-hand-card + .player-hand-card { margin-left: calc(-1 * var(--card-overlap)) !important; }
+.game3d .player-hand .player-hand-card[aria-pressed="true"] { border-color: #dcc396 !important; box-shadow: 0 8px 20px #0005, 0 0 0 2px #d6b87930 !important; }
+.game3d .player-hand--dense { padding: 40px 14px 15px; bottom: 28px !important; }
+.game3d-local-badge { min-width: 130px; padding: 5px 12px 5px 6px; gap: 8px; border-radius: 11px; bottom: 10px; }
+.game3d-local-badge img { width: 29px; height: 29px; }
+.game3d-local-badge strong { font-size: 13px; }
+.game3d-local-badge span { font-size: 10px; }
+.game3d .scene-player-label { min-width: 100px !important; padding: 5px 8px !important; border-radius: 10px !important; gap: 7px !important; }
+.game3d .scene-player-label img { width: 24px; height: 24px; }
+.game3d .scene-player-label strong { font-size: 11px !important; }
+.game3d .scene-player-label.is-active { border-color: #bc98d1 !important; }
+.game3d .scene-zone-label { display: flex !important; gap: 9px; align-items: center; padding: 4px 8px !important; background: #211b29d4 !important; color: #c9bccd !important; font-size: 8px !important; letter-spacing: .065em !important; }
+.game3d .scene-zone-label b { font-size: 11px; font-weight: 650; color: #e5dbe8; }
+.game3d .scene-deck-label { display: inline-flex !important; gap: 4px; width: max-content; padding: 3px 6px !important; border: 1px solid #8d729934; border-radius: 6px; font-size: 7px !important; font-weight: 750; line-height: 1; letter-spacing: .035em !important; text-transform: uppercase; white-space: nowrap; }
+.game3d .scene-deck-label b { font-size: 9px; line-height: 1; }
+.game3d-status { top: 62%; left: 34%; color: #d7c4e4; }
+.game3d-status .game3d-result { padding: 6px 10px; gap: 6px; border-color: #ab8bbb35; background: #201728dc; font-size: 10px; }
+.game3d-status .game3d-result b { font-size: 14px; }
+.game3d-status .game3d-result strong { font-size: 18px; }
+.game3d-status.is-resolved .game3d-result { border-color: #c1a5d4; box-shadow: 0 4px 18px #10091d55; }
+.game3d-notice { top: 20%; padding: 7px 12px; font-size: 11px; }
+.game3d-quality > span { font-size: 9px; }
+.game3d .floating-site-menu__pill { padding: 6px 8px 6px 14px; background: #1b1424df; border-color: #92759e45; }
+.game3d .floating-site-menu__title { font-size: 12px; }
+.game3d .floating-site-menu__button { width: 32px; height: 36px; }
+@media (max-height: 740px) and (min-width: 901px) {
+  .game3d .side-panel-left { gap: 10px !important; }
+  .game3d .dice-card { padding: 10px !important; }
+  .game3d .dice-grid img { width: 29px !important; height: 29px !important; }
+  .game3d .player-hand { --card-width: 84px; }
+  .game3d .player-hand[data-density="medium"] { --card-width: 78px; }
+  .game3d .log-block { max-height: 174px; }
+}
+@media (max-height: 500px) and (min-width: 600px) {
+  .game3d .scene-deck-label { gap: 3px; padding: 2px 5px !important; font-size: 6px !important; }
+  .game3d .scene-deck-label b { font-size: 8px; }
+}
+@media (min-width: 601px) and (max-width: 900px) {
+  .game3d { --hud-width: 156px; }
+  .game3d-left, .game3d-right { width: 156px; }
+  .game3d-hand-zone { left: 130px; right: 130px; bottom: 0; }
+  .game3d .player-hand { --card-width: 86px; }
+  .game3d .player-hand[data-density="medium"] { --card-width: 78px; }
+  .game3d .player-hand[data-density="compact"] { --card-width: 70px; }
+  .game3d .player-hand[data-density="dense"] { --card-width: 66px; }
+  .game3d .tips-panel { padding: 9px !important; }
+}
+@media (max-width: 600px) {
+  .game3d-left { top: 10px; left: 10px; bottom: 48px; width: 175px; }
+  .game3d-right { top: 89px; right: 10px; bottom: 48px; width: 120px; }
+  .game3d .dice-card-slot { top: 83px; width: 142px; }
+  .game3d .dice-card { padding: 9px !important; }
+  .game3d .dice-grid { gap: 7px !important; }
+  .game3d .dice-grid img { width: 23px !important; height: 25px !important; }
+  .game3d .dice-grid span { font-size: 10px !important; }
+  .game3d .scene-player-label { min-width: 77px !important; gap: 4px !important; padding: 4px 6px !important; }
+  .game3d .scene-player-label img { display: none; }
+  .game3d .scene-player-label strong { font-size: 9px !important; }
+  .game3d .scene-player-label[data-side="left"] { translate: 14px 0; }
+  .game3d .scene-player-label[data-side="right"] { translate: -14px 0; }
+  .game3d .scene-player-label span span { font-size: 8px !important; }
+  .game3d .scene-zone-label { font-size: 6px !important; gap: 5px; padding: 3px 5px !important; }
+  .game3d .scene-zone-label b { font-size: 9px; }
+  .game3d-hand-zone { left: 8px; right: 8px; bottom: 188px; height: 135px; }
+  .game3d .player-hand { --card-width: 70px; --card-overlap: 27px; }
+  .game3d .player-hand[data-density="medium"] { --card-width: 64px; --card-overlap: 28px; }
+  .game3d .player-hand[data-density="compact"] { --card-width: 60px; --card-overlap: 36px; }
+  .game3d .player-hand[data-density="dense"] { --card-width: 60px; --card-overlap: 30px; }
+  .game3d-local-badge { bottom: 0; }
+  .game3d-left .tips-panel { display: grid !important; bottom: 57px; padding: 9px !important; grid-template-columns: 1fr 89px; }
+  .game3d-left .tips-panel .tips-rules-button { font-size: 10px !important; }
+  .game3d-status { top: 48%; left: 40%; width: max-content; max-width: 80%; }
+  .game3d-status .game3d-result { font-size: 9px; padding: 5px 7px; }
+  .game3d-quality { bottom: 10px; }
+  .game3d .primary-action-area button, .game3d .roll-area button { min-height: 41px !important; font-size: 12px !important; }
+}
+@media (min-width: 601px) and (max-width: 900px) and (orientation: portrait) {
+  .game3d .roll-area { position: absolute; bottom: 0; left: 0; width: 100%; }
+  .game3d-hand-zone { left: 20px; right: 20px; bottom: 188px; }
+  .game3d-left .tips-panel { position: absolute; bottom: 57px; left: 0; width: calc(100vw - 20px); display: grid !important; grid-template-columns: 1fr 100px; gap: 6px 12px !important; }
+  .game3d-left .tips-panel > div:first-child { grid-column: 1 / -1; }
+  .game3d-left .tips-panel p { min-height: 28px !important; }
+}
+
+.rotate-device-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  padding: max(24px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
+  background: radial-gradient(circle at 50% 42%, #493060 0, #25182f 48%, #151019 100%);
+  color: #f5ebfb;
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  text-align: center;
+}
+.rotate-device-card { width: min(360px, 100%); }
+.rotate-device-icon { position: relative; width: 104px; height: 88px; margin: 0 auto 22px; color: #d6b7e9; }
+.rotate-device-icon span { position: absolute; left: 30px; top: 15px; width: 38px; height: 64px; border: 3px solid currentColor; border-radius: 9px; transform: rotate(90deg); box-shadow: inset 0 0 0 1px #ffffff18; }
+.rotate-device-icon span::after { content: ""; position: absolute; left: 50%; bottom: 4px; width: 4px; height: 4px; border-radius: 50%; background: currentColor; transform: translateX(-50%); }
+.rotate-device-icon svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: #af7fd0; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.rotate-device-overlay h1 { margin: 0; font-size: clamp(24px, 7vw, 32px); line-height: 1.2; letter-spacing: -.025em; }
+.rotate-device-overlay p { max-width: 34ch; margin: 12px auto 0; color: #cdbcd7; font-size: 14px; line-height: 1.55; }

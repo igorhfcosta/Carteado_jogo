@@ -1,0 +1,13 @@
+{
+  "name": "carteado-online-authority",
+  "private": true,
+  "type": "module",
+  "main": "lib/index.js",
+  "engines": { "node": "22" },
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "npm run build && node --test test/*.test.mjs"
+  },
+  "dependencies": { "firebase-admin": "^13.0.0", "firebase-functions": "^6.0.0" },
+  "devDependencies": { "esbuild": "^0.25.0", "firebase-tools": "^14.0.0", "@firebase/rules-unit-testing": "^5.0.0" }
+}
