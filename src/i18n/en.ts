@@ -1,4 +1,6 @@
+import { menuMessages } from "./menu";
 export const en = {
+  menu: menuMessages["en"],
   ui: {
     title: "Probability Card Game",
     playNow: "Play now",

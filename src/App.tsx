@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type CSSProperties } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { createInitialGameState } from "./game/state/initialState";
 import { useGame } from "./hooks/useGame";
 import { useOnlineGame } from "./hooks/useOnlineGame";
@@ -6,6 +6,7 @@ import { GameSettingsModal } from "./components/hud/GameSettingsModal";
 import { GraphicsSettings } from "./components/hud/GraphicsSettings";
 import { EndGameExperience } from "./components/results/EndGameExperience";
 import { GamePresentation as GameTable } from "./components/table/GamePresentation";
+import { createEntryRequest } from "./components/menu/entryRequest";
 import { MainMenu } from "./components/menu/MainMenu";
 import { TutorialSession } from "./tutorial/TutorialSession";
 import type { OfflineProfile } from "./components/menu/SetupFields";
@@ -49,6 +50,13 @@ function App() {
   const [onlineRoom, setOnlineRoom] = useState<OnlineRoom | null>(null);
   const [onlineError, setOnlineError] = useState("");
   const [onlineLoading, setOnlineLoading] = useState(false);
+  const entryRequest=useRef(createEntryRequest());
+  const acceptedEntryCode=useRef('');
+  useEffect(()=>{
+    // Each effect lifetime gets its own guard, including React StrictMode remounts.
+    const guard=createEntryRequest();entryRequest.current=guard;
+    return ()=>guard.dispose();
+  },[]);
   const [onlinePreparedMatch,setOnlinePreparedMatch]=useState<string|null>(null);
   const {connection,clockOffset}=useOnlineConnection(onlineRoomCode,setOnlineError,onlinePreparedMatch);
   const [confirmAction, setConfirmAction] = useState<"restart" | "exit" | null>(
@@ -131,66 +139,31 @@ function App() {
     void restore();return()=>{cancelled=true;window.clearTimeout(timer);};
   },[]);
 
-  const handleCreateOnlineRoom = async (form: RoomForm, avatar: string) => {
-    const cleanName = form.name.trim();
-    if (!cleanName) {
-      setOnlineError(t("online.emptyName"));
-      return;
-    }
-
-    setOnlineError("");
-    setOnlineLoading(true);
-
-    try {
-      const code = await createRoom({
-        playerName: cleanName,
-        avatar,
-        maxPlayers: form.maxPlayers,
-        roomName: form.roomName,
-        visibility: form.visibility,
-      });
-      setOnlineRoomCode(code);
-      setMenuPanel("onlineLobby");
-    } catch (error) {
-      setOnlineError(error instanceof Error ? error.message : t("online.genericError"));
-    } finally {
-      setOnlineLoading(false);
-    }
+  const handleEntryFailure = (error:unknown) => {
+    console.error('Online entry failed',error);
+    setOnlineError(error instanceof Error && error.message==='entry-timeout' ? t('menu.timeout') : error instanceof Error ? error.message : t('online.genericError'));
+    setOnlineLoading(false);
   };
-
+  const handleCreateOnlineRoom = async (form: RoomForm, avatar: string) => {
+    if(onlineLoading||entryRequest.current.busy)return;
+    if(!form.name.trim()){setOnlineError(t('online.emptyName'));return;}
+    setOnlineError('');setOnlineLoading(true);
+    await entryRequest.current.run(()=>createRoom({playerName:form.name.trim(),avatar,maxPlayers:form.maxPlayers,roomName:form.roomName.trim(),visibility:form.visibility}),code=>{
+      acceptedEntryCode.current=code;setOnlineRoomCode(code);setMenuPanel('onlineLobby');setOnlineLoading(false);
+    },code=>acceptedEntryCode.current===code?Promise.resolve():leaveRoom(code),handleEntryFailure);
+  };
   const handleJoinOnlineRoom = async (form: RoomForm, avatar: string) => {
-    const cleanName = form.name.trim();
-    const cleanCode = form.code.trim().toUpperCase();
-
-    if (!cleanName) {
-      setOnlineError(t("online.emptyName"));
-      return;
-    }
-    if (!cleanCode) {
-      setOnlineError(t("online.emptyCode"));
-      return;
-    }
-
-    setOnlineError("");
-    setOnlineLoading(true);
-
-    try {
-      const result = await joinRoom({
-        code: cleanCode,
-        playerName: cleanName,
-        avatar,
-      });
-      setOnlineRoomCode(result.code);
-      setMenuPanel("onlineLobby");
-    } catch (error) {
-      setOnlineError(error instanceof Error ? error.message : t("online.genericError"));
-    } finally {
-      setOnlineLoading(false);
-    }
+    if(onlineLoading||entryRequest.current.busy)return;
+    if(!form.name.trim()){setOnlineError(t('online.emptyName'));return;}
+    if(!form.code.trim()){setOnlineError(t('online.emptyCode'));return;}
+    setOnlineError('');setOnlineLoading(true);
+    await entryRequest.current.run(()=>joinRoom({code:form.code.trim().toUpperCase(),playerName:form.name.trim(),avatar}),result=>{
+      acceptedEntryCode.current=result.code;setOnlineRoomCode(result.code);setMenuPanel('onlineLobby');setOnlineLoading(false);
+    },result=>acceptedEntryCode.current===result.code?Promise.resolve():leaveRoom(result.code),handleEntryFailure);
   };
 
   const handleStartOnlineRoom = async () => {
-    if (!onlineRoomCode) return;
+    if (!onlineRoomCode || onlineLoading || entryRequest.current.busy) return;
 
     setOnlineError("");
     setOnlineLoading(true);
@@ -205,7 +178,7 @@ function App() {
   };
 
   const handleAddOnlineBot = async () => {
-    if (!onlineRoomCode) return;
+    if (!onlineRoomCode || onlineLoading || entryRequest.current.busy) return;
 
     setOnlineError("");
     setOnlineLoading(true);
@@ -220,6 +193,7 @@ function App() {
   };
 
   const resetOnlineRoom = () => {
+    acceptedEntryCode.current='';
     localStorage.removeItem('carteado-online-room');
     setOnlinePreparedMatch(null);
     setOnlineRoomCode("");

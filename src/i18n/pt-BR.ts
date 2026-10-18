@@ -1,4 +1,6 @@
+import { menuMessages } from "./menu";
 export const ptBR = {
+  menu: menuMessages["pt-BR"],
   ui: {
     title: "Carteado da Probabilidade",
     playNow: "Jogar agora",

@@ -1,53 +1,73 @@
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import type { LanguageCode } from "../../game/state/types";
 import type { OnlineRoom } from "../../services/roomService";
+import { translate } from "../../i18n";
 import { publicAsset } from "../../utils/assets";
 import { MenuShell } from "./MenuShell";
 import { OfflineSetup, type OfflineProfile } from "./SetupFields";
 import { PublicRooms, RoomLobby, RoomSetup, type RoomForm } from "./OnlineViews";
 import { HowToPlay } from "./HowToPlay";
 import { GearIcon } from "../icons/GearIcon";
+import { cleanRoomForm, validRoomCode } from './menuValidation';
 
-type MenuView='main'|'offline'|'online'|'create-room'|'join-room'|'public-rooms'|'lobby'|'tutorial'|'how-to-play'|'settings';
-const titles:Record<MenuView,string>={main:'Escolha como deseja jogar.',offline:'Jogar offline',online:'Jogar online','create-room':'Criar sala','join-room':'Entrar em uma sala','public-rooms':'Salas públicas',lobby:'Sala de espera',tutorial:'Modo tutorial','how-to-play':'Como jogar',settings:'Configurações'};
+type MenuView='main'|'modes'|'offline'|'online'|'create-room'|'join-room'|'public-rooms'|'lobby'|'tutorial'|'how-to-play'|'settings';
+const titles:Record<MenuView,string>={main:'welcome',modes:'modes',offline:'offline',online:'onlineTitle','create-room':'create','join-room':'join','public-rooms':'publicRooms',lobby:'waitingRoom',tutorial:'tutorialTitle','how-to-play':'guide',settings:'settings'};
+const parents:Partial<Record<MenuView,MenuView>>={modes:'main',offline:'modes',online:'modes','create-room':'online','join-room':'online','public-rooms':'online',tutorial:'how-to-play','how-to-play':'main',settings:'main'};
 type Props={language:LanguageCode;settings:ReactNode;room:OnlineRoom|null;roomCode:string;isHost:boolean;busy:boolean;error:string;connection?:string;
-  onOffline:(profile:OfflineProfile)=>void;onTutorial:(profile:OfflineProfile)=>void;onCreate:(form:RoomForm,avatar:string)=>void;onJoin:(form:RoomForm,avatar:string)=>void;onStartRoom:()=>void;onAddBot:()=>void;onLeave:()=>void;onClearError:()=>void};
+  onOffline:(profile:OfflineProfile)=>void;onTutorial:(profile:OfflineProfile)=>void;onCreate:(form:RoomForm,avatar:string)=>Promise<void>;onJoin:(form:RoomForm,avatar:string)=>Promise<void>;onStartRoom:()=>void;onAddBot:()=>void;onLeave:()=>void;onClearError:()=>void};
 export function MainMenu(props:Props) {
   const [view,setView]=useState<MenuView>('main');
   const [profile,setProfile]=useState<OfflineProfile>({name:'',avatarPath:publicAsset('avatar/avatar1.png'),botDifficulty:'easy',playerCount:2});
   const [roomForm,setRoomForm]=useState<RoomForm>({name:'',roomName:'',maxPlayers:2,visibility:'public',code:''});
   const [error,setError]=useState('');
+  const [launchBusy,setLaunchBusy]=useState(false);
+  const submitLock=useRef(false);
   const active=props.roomCode?'lobby':view;
-  function navigate(next:MenuView) {if(props.busy)return;setError('');props.onClearError();setView(next);}
-  function back() {
-    if(props.busy)return;
-    if(active==='lobby'){props.onLeave();setView('online');return;}
-    navigate(active==='create-room'||active==='join-room'||active==='public-rooms'?'online':'main');
+  const busy=props.busy||launchBusy;
+  const t=(key:string)=>translate(props.language,key);
+  const m=(key:string)=>t('menu.'+key);
+  function navigate(next:MenuView){if(busy||submitLock.current)return;setError('');props.onClearError();setView(next);}
+  function back(){
+    if(busy||submitLock.current)return;
+    if(active==='lobby'){
+      if(window.confirm(m('confirmLeave'))){props.onLeave();setView('online');}return;
+    }
+    navigate(parents[active]??'main');
   }
-  function submitRoom() {
-    if(props.busy)return;
-    setError('');
-    if(!roomForm.name.trim()) {setError('Informe seu nome.');return;}
-    if(active==='create-room' && !roomForm.roomName.trim()){setError('Informe o nome da sala.');return;}
-    if(active==='join-room' && !/^[A-HJ-NP-Z2-9]{4,6}$/.test(roomForm.code.trim())){setError('Informe um código válido de 4 a 6 caracteres.');return;}
-    const clean={...roomForm,name:roomForm.name.trim(),roomName:roomForm.roomName.trim(),code:roomForm.code.trim()};
-    if(active==='create-room')props.onCreate(clean,profile.avatarPath);else props.onJoin(clean,profile.avatarPath);
+  async function submitRoom(){
+    if(busy||submitLock.current)return;
+    const clean=cleanRoomForm(roomForm);setError('');
+    if(!clean.name){setError(m('emptyName'));return;}
+    if(active==='create-room'&&!clean.roomName){setError(m('emptyRoomName'));return;}
+    if(active==='join-room'&&!validRoomCode(clean.code)){setError(m('invalidCode'));return;}
+    setRoomForm(clean);submitLock.current=true;
+    try{if(active==='create-room')await props.onCreate(clean,profile.avatarPath);else await props.onJoin(clean,profile.avatarPath);}
+    finally{submitLock.current=false;}
   }
-  return <MenuShell view={active} title={active==='lobby'?(props.room?.name||titles.lobby):titles[active]} onBack={active==='main'?undefined:back}>
-    {active==='main' && <><nav className="entry-actions" aria-label="Menu principal">
-      <button className="entry-primary" onClick={()=>navigate('offline')}>Jogar offline</button>
-      <button onClick={()=>navigate('online')}>Jogar online</button>
-      <button onClick={()=>navigate('tutorial')}>Tutorial</button>
-      <button onClick={()=>navigate('how-to-play')}>Como jogar</button>
-    </nav><button className="entry-settings" onClick={()=>navigate('settings')}><GearIcon size={17}/>Configurações</button></>}
-    {active==='offline' && <OfflineSetup profile={profile} onChange={setProfile} onSubmit={()=>{if(!profile.name.trim()){setError('Informe seu nome para começar.');return;}props.onOffline({...profile,name:profile.name.trim()});}}/>}
-    {active==='online' && <><p className="entry-intro">Compartilhe a mesa com outras pessoas.</p><div className="entry-actions"><button className="entry-primary" onClick={()=>navigate('create-room')}>Criar sala</button><button onClick={()=>navigate('join-room')}>Entrar em uma sala</button><button onClick={()=>navigate('public-rooms')}>Salas públicas</button></div></>}
-    {active==='public-rooms' && <PublicRooms busy={props.busy} onCreate={()=>navigate('create-room')} onJoin={code=>{setRoomForm({...roomForm,code});navigate('join-room');}}/>}
-    {(active==='create-room'||active==='join-room') && <RoomSetup mode={active} value={roomForm} onChange={setRoomForm} onSubmit={submitRoom} busy={props.busy}/>}
-    {active==='lobby' && <RoomLobby room={props.room} code={props.roomCode} isHost={props.isHost} busy={props.busy} onStart={props.onStartRoom} onAddBot={props.onAddBot} connection={props.connection}/>}
-    {active==='tutorial' && <div className="entry-tutorial"><span className="entry-pill">Sem limite de tempo</span><p>Aprenda a jogar o Carteado da Probabilidade enquanto participa de uma partida guiada.</p><button className="entry-primary" data-action="start-tutorial" onClick={()=>props.onTutorial({...profile,name:profile.name.trim()||roomForm.name.trim()||'Você',playerCount:2,botDifficulty:'easy'})}>Começar tutorial</button><p className="entry-muted">Uma partida contra um bot fácil, com cartas iniciais preparadas para aprender. Você escolhe os dados e os resultados vêm do lançamento real.</p><button onClick={()=>navigate('how-to-play')}>Abrir guia</button></div>}
-    {active==='how-to-play' && <HowToPlay language={props.language}/>}
-    {active==='settings' && props.settings}
-    {(error||props.error) && <p className="entry-error" role="alert">{error||props.error}</p>}
+  function launch(tutorial=false){
+    if(busy||submitLock.current)return;
+    if(!tutorial&&!profile.name.trim()){setError(m('emptyName'));return;}
+    submitLock.current=true;setLaunchBusy(true);setError('');
+    try{
+      if(tutorial)props.onTutorial({...profile,name:profile.name.trim()||roomForm.name.trim()||t('ui.you'),playerCount:2,botDifficulty:'easy'});
+      else props.onOffline({...profile,name:profile.name.trim()});
+    }catch(e){console.error('Entry launch failed',e);submitLock.current=false;setLaunchBusy(false);setError(m('operationFailed'));}
+  }
+  const button=(target:MenuView,label:string,primary=false,hint?:string)=><button key={target} data-menu-target={target} className={primary?'entry-primary':undefined} disabled={busy} onClick={()=>navigate(target)}><strong>{label}</strong>{hint&&<span>{hint}</span>}</button>;
+  const title=active==='lobby'?(props.room?.name||m('waitingRoom')):active==='settings'?t('ui.settings'):active==='how-to-play'?t('ui.howToPlay'):m(titles[active]);
+  return <MenuShell language={props.language} busy={busy} view={active} title={title} onBack={active==='main'?undefined:back}>
+    {active==='main'&&<><nav className="entry-actions entry-home-actions" aria-label={t('ui.title')}>
+      {button('modes',m('play'),true)}{button('how-to-play',t('ui.howToPlay'))}
+    </nav><button data-menu-target="settings" className="entry-settings" onClick={()=>navigate('settings')}><GearIcon size={18}/>{t('ui.settings')}</button></>}
+    {active==='modes'&&<div className="entry-actions entry-mode-options">{button('offline',m('offline'),false,m('offlineHint'))}{button('online',m('online'),false,m('onlineHint'))}</div>}
+    {active==='offline'&&<OfflineSetup language={props.language} profile={profile} busy={busy} onChange={setProfile} onSubmit={()=>launch()}/>}
+    {active==='online'&&<><p className="entry-intro">{m('roomHint')}</p><div className="entry-actions">{button('create-room',m('create'),true)}{button('join-room',m('join'))}{button('public-rooms',m('publicRooms'))}</div></>}
+    {active==='public-rooms'&&<PublicRooms language={props.language} busy={busy} onCreate={()=>navigate('create-room')} onJoin={code=>{setRoomForm({...roomForm,code});navigate('join-room');}}/>}
+    {(active==='create-room'||active==='join-room')&&<RoomSetup language={props.language} mode={active} value={roomForm} onChange={setRoomForm} onSubmit={()=>void submitRoom()} busy={busy}/>}
+    {active==='lobby'&&<RoomLobby language={props.language} room={props.room} code={props.roomCode} isHost={props.isHost} busy={busy} onStart={props.onStartRoom} onAddBot={props.onAddBot} connection={props.connection}/>}
+    {active==='tutorial'&&<div className="entry-tutorial"><span className="entry-pill">{m('noTimer')}</span><p>{m('tutorialIntro')}</p><button disabled={busy} className="entry-primary" data-action="start-tutorial" onClick={()=>launch(true)}>{m('startTutorial')}</button><p className="entry-muted">{m('tutorialHint')}</p>{button('how-to-play',m('guide'))}</div>}
+    {active==='how-to-play'&&<><div className="entry-guide-action">{button('tutorial',m('tutorial'),true)}</div><HowToPlay language={props.language}/></>}
+    {active==='settings'&&props.settings}
+    {(error||props.error)&&<p className="entry-error" role="alert">{error||props.error}</p>}
   </MenuShell>;
 }
