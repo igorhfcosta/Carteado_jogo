@@ -18,9 +18,12 @@ import { useHudPanels } from '../components/hud/useHudPanels';
 import { RotateDeviceOverlay } from '../components/layout/RotateDeviceOverlay';
 import { usePhonePortrait } from './usePhonePortrait';
 import './gameHud.css';
+import {useRef} from 'react';
+import {HumanProvider} from './human/HumanProvider';
 
 export default function GameTable3D({ game, onOpenSettings, isFullscreenMode, turnTimeRemaining = 60, onSceneReady, tutorialMode = false, allowedCardIds }: GameTableProps & TutorialPresentationOptions & {onSceneReady?:()=>void}) {
   const { state, actions, derived } = game;
+  const handZone=useRef<HTMLElement>(null);
   const { localPlayer, currentPlayer, isLocalTurn, canSelectCards, guidance } = useGame3DState(game);
   const physicalDice = usePhysicalDice(actions.setDiceRollDriver, {
     actorId: currentPlayer?.id ?? "", turn: state.turnNumber, firstPerson: isLocalTurn,
@@ -36,13 +39,14 @@ export default function GameTable3D({ game, onOpenSettings, isFullscreenMode, tu
   const t = (key: string, params?: Record<string, string | number>) => translate(state.language, key, params);
 
   return (
+    <HumanProvider>
     <div className="game3d game3d-ui" data-phase={state.phase} data-player-count={state.players.length} data-phone-portrait={phonePortrait || undefined}
       data-dice-stage={dice.stage} data-visible-dice={dice.stage === "hidden" ? "" : dice.request?.dice.join(",")}>
       <div className="game3d-content" inert={phonePortrait || undefined} aria-hidden={phonePortrait || undefined}>
       <div className="game3d-canvas" aria-label="Mesa de jogo em 3D">
         <GameScene characterSync={game.mode==='online'?game.online:undefined} state={state} lowQuality={lowQuality} request={dice.request} onSceneReady={onSceneReady}
           onRollComplete={dice.complete} onRollError={dice.fail} onDiceRelease={dice.release}
-          diceStage={dice.stage} onDiceMotion={dice.progress}
+          diceStage={dice.stage} onDiceMotion={dice.progress} handZone={handZone}
           animation={derived.drawAnimation} />
       </div>
       <div className="game3d-vignette" />
@@ -67,7 +71,7 @@ export default function GameTable3D({ game, onOpenSettings, isFullscreenMode, tu
       {dice.stage === 'resolved' && state.currentRoll && <div className="dice-result-accessibility" role="status" aria-live="polite" aria-atomic="true">
         {state.currentRoll.dice.map((sides, index) => <span key={index}>D{sides}: {state.currentRoll!.results[index]}. </span>)}
       </div>}
-      {localPlayer && <section className="game3d-hand-zone" aria-label={text.hand}>
+      {localPlayer && <section ref={handZone} className="game3d-hand-zone" aria-label={text.hand}>
         <PlayerHand key={localPlayer.id} cards={localPlayer.hand} language={state.language} selectedCardIds={state.selectedCardIds}
           onToggleCardSelection={actions.toggleCardSelection}
           disabled={!canSelectCards} allowedCardIds={allowedCardIds} />
@@ -87,5 +91,6 @@ export default function GameTable3D({ game, onOpenSettings, isFullscreenMode, tu
       </div>
       {phonePortrait ? <RotateDeviceOverlay language={state.language} /> : null}
     </div>
+    </HumanProvider>
   );
 }

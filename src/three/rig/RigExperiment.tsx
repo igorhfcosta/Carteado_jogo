@@ -1,4 +1,4 @@
-import { useMemo, useState, type Dispatch, type SetStateAction } from 'react';
+import { useContext, useMemo, useState, type Dispatch, type SetStateAction } from 'react';
 import { useThree } from '@react-three/fiber';
 import { Html } from '@react-three/drei';
 import type { PlayerState } from '../../game/state/types';
@@ -10,11 +10,14 @@ import { AnimationLab } from './AnimationLab';
 import { rigAnimationText } from '../../i18n/rigAnimation';
 import type { LanguageCode } from '../../game/state/types';
 import { CardAnchorPanel } from './CardAnchorPanel';
+import {HumanContext} from '../human/humanState';
+import {HumanPlayerPanel} from '../human/HumanPlayerPanel';
 
 const poses: [RigPose,string][]=[['rest','Pose original do GLB'],['seated','Sentado · repouso natural'],['table','Sentado · mãos próximas à mesa'],['raise','Levantar braço direito'],['reach','Alcançar cartão de teste'],['grip','Segurar leque · teste de pose']];
 /** DEV controls only: visibility never changes the mounted model. */
 export default function RigExperiment({player,character,controls,setControls,meta,language}:{player:PlayerState;character:CharacterDefinition;controls:RigControls;setControls:Dispatch<SetStateAction<RigControls>>;meta:RigMeta|null;language?:LanguageCode}) {
   const scene=useThree(s=>s.scene);
+  const human=useContext(HumanContext);
   const [open,setOpen]=useState(()=>new URLSearchParams(location.search).get('rigDebug')==='1');
   const [collapsed,setCollapsed]=useState(false);
   const portal=useMemo(()=>({current:document.body}),[]);
@@ -32,6 +35,8 @@ export default function RigExperiment({player,character,controls,setControls,met
         {open&&<section hidden={collapsed} id="rig-debug-panel" className="rig-debug-panel" aria-label="Rig Debug" data-rig-ready={!!meta}>
           <header><strong>Rig Debug</strong><span>Somente desenvolvimento · {player.name}</span><span>{character.name} · {character.rigProfile.id}</span><button type="button" onClick={()=>setCollapsed(true)}>Recolher painel</button></header>
           {!meta&&<p role="status">Aguardando o modelo. Se o carregamento falhar, o avatar original permanece como fallback.</p>}
+          {/* Drei Html creates a DOM root; explicitly bridge the private context. */}
+          <HumanContext.Provider value={human}><HumanPlayerPanel/></HumanContext.Provider>
           {meta&&<>
             <p className="rig-debug-summary">{items.length} ossos · {meta.vertices.toLocaleString('pt-BR')} vértices · {meta.clips} clipes</p>
             <AnimationLab scene={scene} language={language} onPrepare={id=>{if(id===player.id)patch({pose:character.poses.initial,offsets:{},wiggle:false,animationPaused:false});}}/>

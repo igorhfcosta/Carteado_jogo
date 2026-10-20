@@ -25,8 +25,11 @@ import { OnlineDice } from "./dice/OnlineDice";
 import { RenderMonitor } from './RenderMonitor';
 import { traceRender, useRenderLifecycle } from './renderDiagnostics';
 import { preloadCardTextures } from './cards/cardTextures';
+import type {RefObject} from 'react';
+import {HumanPlayer} from './human/HumanPlayer';
 
 type Props = {
+  handZone?:RefObject<HTMLElement|null>;
   characterSync?: {epoch?:string;revision?:number;connected?:boolean};
   onSceneReady?: () => void;
   state: GameState;
@@ -40,7 +43,7 @@ type Props = {
   animation: GameTableProps["game"]["derived"]["drawAnimation"];
 };
 
-export const GameScene = memo(function GameScene({ characterSync, state, lowQuality, request, onRollComplete, onRollError, animation, diceStage, onDiceMotion, onDiceRelease, onSceneReady }: Props) {
+export const GameScene = memo(function GameScene({ handZone, characterSync, state, lowQuality, request, onRollComplete, onRollError, animation, diceStage, onDiceMotion, onDiceRelease, onSceneReady }: Props) {
   useRenderLifecycle('GameScene');
   useEffect(preloadCardTextures, []);
   useEffect(() => traceRender('state', {turn: state.turnNumber, phase: state.phase, status: state.status, lowQuality, diceStage}), [state.turnNumber, state.phase, state.status, lowQuality, diceStage]);
@@ -56,6 +59,7 @@ export const GameScene = memo(function GameScene({ characterSync, state, lowQual
       <RenderMonitor />
       <GameCamera focusDice={diceStage !== "hidden" && diceStage !== "resolved"} />
       <Lighting />
+      {handZone&&<HumanPlayer handZone={handZone} count={seats.find(seat=>seat.isLocal)?.player.hand.length??0}/>}
       <Suspense fallback={<Html center><span className="scene-caption">{text.loading}</span></Html>}>
         <Environment lowQuality={lowQuality} />
         <GameTable />
