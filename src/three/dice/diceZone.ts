@@ -1,5 +1,5 @@
 /** World coordinates, shared by release, colliders, escape checks and spatial tests. */
-export const diceZoneBounds = { minX: -4.2, maxX: -0.35, minZ: -1.75, maxZ: 1.95 } as const;
+export const diceZoneBounds = { minX: -3.65, maxX: -0.35, minZ: -1.55, maxZ: 1.75 } as const;
 export const diceZoneWall = { thickness: 0.12, height: 3.4 } as const;
 export const diceVisualTiming = { holdMs: 1500, removeMs: 200 } as const;
 

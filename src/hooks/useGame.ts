@@ -196,13 +196,13 @@ function rollDie(sides: DiceType) {
 }
 
 function getStoredEffectCardImage(effect: StoredEffectType) {
-  if (effect === "reroll") return publicAsset("cards/fronts/reroll.png");
-  if (effect === "loseTurn") return publicAsset("cards/fronts/lose-turn.png");
+  if (effect === "reroll") return publicAsset("cards/fronts/reroll.webp");
+  if (effect === "loseTurn") return publicAsset("cards/fronts/lose-turn.webp");
   if (effect === "blockOpponent") {
-    return publicAsset("cards/fronts/block-opponent.png");
+    return publicAsset("cards/fronts/block-opponent.webp");
   }
-  if (effect === "drawNumber") return publicAsset("cards/fronts/draw-number.png");
-  return publicAsset("cards/fronts/effect-trigger.png");
+  if (effect === "drawNumber") return publicAsset("cards/fronts/draw-number.webp");
+  return publicAsset("cards/fronts/effect-trigger.webp");
 }
 
 function createTurnLogEntry({
@@ -754,7 +754,7 @@ export function useGame(options: {
     dispatch({ type: "ADVANCE_PHASE", payload: "transition" });
     triggerEffectRevealAnimation(
       currentPlayer.type === "human" ? "human" : "bot",
-      publicAsset("cards/fronts/effect-trigger.png"),
+      publicAsset("cards/fronts/effect-trigger.webp"),
       "notice.effectUsed",
       {
         player: currentPlayer.name,
@@ -1129,7 +1129,7 @@ export function useGame(options: {
           dispatch({ type: "ADVANCE_PHASE", payload: "transition" });
           triggerEffectRevealAnimation(
             currentPlayer.type === "human" ? "human" : "bot",
-            publicAsset("cards/fronts/effect-trigger.png"),
+            publicAsset("cards/fronts/effect-trigger.webp"),
             "notice.effectUsed",
             {
               player: currentPlayer.name,

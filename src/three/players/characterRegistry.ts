@@ -3,6 +3,7 @@ import { Vector3, type Object3D } from 'three';
 import type { PlayerSeat, PlayerState } from '../../game/state/types';
 import { prepareRig, rotationOffset, type Degrees, type RigData, type RigPose, type RigReference } from '../rig/rigProfile.ts';
 import type { CharacterCardAnchors } from '../rig/cardAnchors';
+import { sceneProportions } from '../sceneProportions.ts';
 
 export type CharacterVector = [number, number, number];
 export interface CharacterDefinition {
@@ -25,7 +26,7 @@ const legacyRegistry: Readonly<Record<string,CharacterDefinition>> = {
   [DEFAULT_CHARACTER_ID]: {
     id:DEFAULT_CHARACTER_ID, name:'Personagem UniRig',
     modelPath:'models/characters/meu-personagem.glb',
-    placement:{scale:3.7,offset:[0,0,0],rotation:[0,0,0],seatedHip:[0,-.38,.02],standingY:-1.5},
+    placement:{scale:3.7,offset:[0,0,0],rotation:[0,0,0],seatedHip:sceneProportions.seatedHip,standingY:-1.5},
     rigProfile:{id:'unirig-34',prepare:prepareRig},
     motion:{chest:'bone_2',neck:'bone_4',head:'bone_5',shoulders:['bone_6','bone_16'],leftArm:['bone_7','bone_8','bone_9'],rightArm:['bone_17','bone_18','bone_19'],breathDegrees:.18,headDegrees:7,reachDegrees:6},
     poses:{initial:'table',available:['rest','seated','table','raise','reach','grip']},

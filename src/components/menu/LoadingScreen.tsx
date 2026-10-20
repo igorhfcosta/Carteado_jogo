@@ -30,7 +30,7 @@ export function LoadingScreen({step,revealing=false,error,onRetry,onCancel}:{ste
     <div className="loading-library" aria-hidden="true"><i/><i/><i/></div>
     <div className="loading-table" aria-hidden="true"><i/><i/></div>
     <section className="loading-content" aria-labelledby="loading-title">
-      <div className="loading-brand"><img src={publicAsset('logo/logo.png')} alt=""/><span>CARTEADO <small>DA PROBABILIDADE</small></span></div>
+      <div className="loading-brand"><img src={publicAsset('logo/logo.webp')} alt=""/><span>CARTEADO <small>DA PROBABILIDADE</small></span></div>
       <span className="loading-eyebrow">A próxima jogada começa aqui</span>
       <h1 id="loading-title">Preparando a partida</h1>
       <p className="loading-phase" role="status" aria-atomic="true"><span key={error || status}>{error ? 'A preparação foi interrompida' : status}</span></p>

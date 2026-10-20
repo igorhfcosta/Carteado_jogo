@@ -6,8 +6,8 @@ import type { ScenePosition } from "../utils/playerPositions";
 import { PlayerAvatar, PlayerChair, type AvatarAnimationState } from "./PlayerAvatar";
 import type { CharacterSnapshot } from "./characterAnimations";
 import { getCharacterIdentity } from "./characterIdentity";
-import { insetOpponentSeat, sceneProportions } from '../sceneProportions';
-import { getTableCharacterId } from './characterRegistry';
+import { getAvatarScale, insetOpponentSeat, sceneProportions } from '../sceneProportions';
+import { getTableCharacterId, resolveCharacter } from './characterRegistry';
 
 
 export interface PlayerSeatProps {
@@ -25,27 +25,35 @@ export interface PlayerSeatProps {
 }
 
 export function PlayerSeat({ rigExperiment = false, characterId, player, position, rotation, visualIndex = 1, isActive = false, animationState = "idle", language = "pt-BR", snapshot, lowQuality = false }: PlayerSeatProps) {
-  // Recess only the seated model and chair; the existing nameplate/HUD stays put.
+  // Move model and chair together; nameplates retain their horizontal HUD anchors.
   const side = Math.abs(position[0]) > 3 ? Math.sign(position[0]) : 0;
   const adjusted = insetOpponentSeat(position);
-  const dx = side * 0.57 + adjusted[0] - position[0];
-  const dz = (side ? -0.90 : 0) + adjusted[2] - position[2];
-  const inset: ScenePosition = [(Math.cos(rotation) * dx - Math.sin(rotation) * dz) / 1.18, 0,
-    (Math.sin(rotation) * dx + Math.cos(rotation) * dz) / 1.18];
+  const { seats, seatScale, chair } = sceneProportions;
+  const resolvedId = characterId ?? getTableCharacterId(position);
+  const tweak = sceneProportions.seatAdjustments[resolvedId];
+  const radial = tweak?.radial ?? 0;
+  const lateral = tweak?.lateral ?? 0;
+  const dx = side * (seats.sideOutset - radial) + (side ? 0 : lateral) + adjusted[0] - position[0];
+  const dz = (side ? seats.sideDepth + lateral : radial) + adjusted[2] - position[2];
+  const inset: ScenePosition = [(Math.cos(rotation) * dx - Math.sin(rotation) * dz) / seatScale, seats.height + (tweak?.height ?? 0),
+    (Math.sin(rotation) * dx + Math.cos(rotation) * dz) / seatScale];
+  const character = resolveCharacter(player, resolvedId);
+  const avatarScale = getAvatarScale(character.id);
+  const avatarOffset = character.placement.seatedHip.map(value => value * (1 - avatarScale)) as ScenePosition;
   const originalAvatar=<PlayerAvatar player={player} visualIndex={visualIndex} animationState={animationState} snapshot={snapshot} lowQuality={lowQuality} showCards />;
   return (
-    <group position={position} rotation={[0, rotation, 0]} scale={1.18} name={`seat-${player.id}`}>
-      <group name="seated-character-offset" position={inset} rotation={[0, side * 0.137, 0]}>
-      <PlayerChair />
-      <group name="avatar-presentation-scale" scale={sceneProportions.avatarScale}>
-        <RigAvatar snapshot={snapshot} player={player} characterId={characterId ?? getTableCharacterId(position)} debug={import.meta.env.DEV && rigExperiment}>{originalAvatar}</RigAvatar>
+    <group position={position} rotation={[0, rotation, 0]} scale={seatScale} name={`seat-${player.id}`}>
+      <group name="seated-character-offset" position={inset} rotation={[0, side * seats.sideYaw, 0]}>
+      <group position={chair.position} scale={chair.scale}><PlayerChair /></group>
+      <group name="avatar-presentation-scale" position={avatarOffset} scale={avatarScale}>
+        <RigAvatar snapshot={snapshot} player={player} characterId={resolvedId} debug={import.meta.env.DEV && rigExperiment}>{originalAvatar}</RigAvatar>
       </group>
       <mesh position={[0, -0.51, 0.45]}>
         <boxGeometry args={[1.1, 0.025, 0.018]} />
         <meshStandardMaterial color={getCharacterIdentity(visualIndex).accent} emissive={getCharacterIdentity(visualIndex).accent} emissiveIntensity={isActive ? 0.7 : 0} transparent opacity={isActive ? 0.85 : 0.12} />
       </mesh>
       </group>
-      <Html center position={[0, 2.01, 0]} zIndexRange={[7, 0]} style={{ pointerEvents: "none" }}>
+      <Html center position={[0, seats.labelHeight, 0]} zIndexRange={[7, 0]} style={{ pointerEvents: "none" }}>
         <div className={`scene-player-label${isActive ? " is-active" : ""}`}
           data-character={getCharacterIdentity(visualIndex).id}
           data-side={position[0] < -3 ? "left" : position[0] > 3 ? "right" : "top"}

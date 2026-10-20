@@ -7,9 +7,9 @@ export async function preloadGame(report:(step:number)=>void,signal:AbortSignal)
   await import('../../three/GameTable3D'); check(); report(1);
   const rapier=await import('@dimforge/rapier3d-compat');
   await rapier.init(); check(); report(2);
-  const paths=['cards/back.png','logo/logo.png',...Array.from({length:4},(_,i)=>`avatar/avatar${i+1}.png`),
-    ...Array.from({length:20},(_,i)=>`cards/fronts/number${i+1}.png`),
-    ...['joker','effect-trigger','reroll','lose-turn','block-opponent','draw-number'].map(name=>`cards/fronts/${name}.png`)];
+  const paths=['cards/back.webp','logo/logo.webp',...Array.from({length:4},(_,i)=>`avatar/avatar${i+1}.png`),
+    ...Array.from({length:20},(_,i)=>`cards/fronts/number${i+1}.webp`),
+    ...['joker','effect-trigger','reroll','lose-turn','block-opponent','draw-number'].map(name=>`cards/fronts/${name}.webp`)];
   await Promise.all(paths.map(path=>new Promise<void>((resolve,reject)=>{
     const image=new Image();
     const clean=()=>{signal.removeEventListener('abort',abort);image.onload=null;image.onerror=null;};

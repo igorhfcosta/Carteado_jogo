@@ -236,7 +236,7 @@ export function useOnlineGame({
     if(room.lastEffect && room.lastEffect.id!==previousRoom.lastEffect?.id && room.lastEffect.card.kind==='storedEffect') {
       const effect=room.lastEffect.card.effect;
       const image={reroll:'reroll',loseTurn:'lose-turn',blockOpponent:'block-opponent',drawNumber:'draw-number'}[effect];
-      nextAnimation={id:room.lastEffect.id,kind:'effectReveal',from:room.lastEffect.actorId===localUid?'human':'bot',cardImage:publicAsset(`cards/fronts/${image}.png`),messageKey:effect==='blockOpponent'?'log.opponentWillSkip':'log.effectUsed',params:{player:room.players[room.lastEffect.actorId]?.name??'',opponent:room.players[room.lastEffect.targetId]?.name??'',effect:getEffectName(effect,language)}};
+      nextAnimation={id:room.lastEffect.id,kind:'effectReveal',from:room.lastEffect.actorId===localUid?'human':'bot',cardImage:publicAsset(`cards/fronts/${image}.webp`),messageKey:effect==='blockOpponent'?'log.opponentWillSkip':'log.effectUsed',params:{player:room.players[room.lastEffect.actorId]?.name??'',opponent:room.players[room.lastEffect.targetId]?.name??'',effect:getEffectName(effect,language)}};
     } else if (nextDiscardCount > previousDiscardCount) {
       const actorId =
         findHandCountChange(previousRoom, room, "decrease") ??

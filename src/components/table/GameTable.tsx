@@ -695,7 +695,7 @@ const animationStyles = `
     width: 72px;
     height: 108px;
     border-radius: 12px;
-    background-image: url("${publicAsset("cards/back.png")}");
+    background-image: url("${publicAsset("cards/back.webp")}");
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;

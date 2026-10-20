@@ -30,13 +30,13 @@ export function MenuShell({ view, title, language, busy = false, onBack, childre
     <div className="entry-atmosphere" aria-hidden="true"/>
     {home&&<div className="entry-card-scene" aria-hidden="true">
       <div className="entry-table-arc"/>
-      {['number7','number12','reroll'].map((card,i)=><img className={`entry-art-card entry-art-card--${i}`} key={card} src={publicAsset(`cards/fronts/${card}.png`)} alt=""/>)}
+      {['number7','number12','reroll'].map((card,i)=><img className={`entry-art-card entry-art-card--${i}`} key={card} src={publicAsset(`cards/fronts/${card}.webp`)} alt=""/>)}
       <img className="entry-art-die entry-art-die--one" src={publicAsset('dice/d8.png')} alt=""/>
       <img className="entry-art-die entry-art-die--two" src={publicAsset('dice/d6.png')} alt=""/>
     </div>}
     <section ref={panel} className={`entry-window ${view==='how-to-play'?'entry-window--wide':''}`} aria-labelledby="entry-title" data-menu-view={view}>
       <header className="entry-brand">
-        <img src={publicAsset('logo/logo.png')} alt="Carteado da Probabilidade" width="200" height="175"/>
+        <img src={publicAsset('logo/logo.webp')} alt="Carteado da Probabilidade" width="200" height="175"/>
         {!home&&<span>Carteado <small>da Probabilidade</small></span>}
       </header>
       {onBack&&<button disabled={busy} className="entry-back" onClick={onBack}><span aria-hidden="true">←</span> {t(view==='lobby'?'menu.leave':'menu.back')}</button>}

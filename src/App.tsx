@@ -426,7 +426,7 @@ const menuResponsiveStyles = `
     height: 70px;
     border-radius: 8px;
     border: 1px solid rgba(255,255,255,.42);
-    background-image: url("${publicAsset("cards/back.png")}");
+    background-image: url("${publicAsset("cards/back.webp")}");
     background-size: cover;
     background-position: center;
     box-shadow: 0 16px 30px rgba(0,0,0,.34), 0 0 18px rgba(139,61,241,.24);
@@ -972,7 +972,7 @@ const menuResponsiveStyles = `
     height: 70px;
     border-radius: 8px;
     border: 1px solid rgba(255,255,255,.68);
-    background-image: url("${publicAsset("cards/back.png")}");
+    background-image: url("${publicAsset("cards/back.webp")}");
     background-size: cover;
     background-position: center;
     box-shadow: 0 10px 24px rgba(0,0,0,.28), 0 0 18px rgba(139,61,241,.32);

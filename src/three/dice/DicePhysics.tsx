@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from '@react-three/fiber';
-import { ConvexHullCollider, CuboidCollider, RigidBody, useAfterPhysicsStep } from "@react-three/rapier";
+import { ConvexHullCollider, CuboidCollider, TrimeshCollider, RigidBody, useAfterPhysicsStep } from "@react-three/rapier";
 import type { RapierRigidBody } from "@react-three/rapier";
 import { Quaternion, Vector3, type Mesh } from "three";
 import { useDiePresentation } from './useDiePresentation';
@@ -13,6 +13,12 @@ import { createDieTexture } from "./diceTexture.ts";
 import { getDiceReleaseTransform, getDiceThrowImpulse, getDiceZoneColliders, isInsideDiceZone } from "./diceZone.ts";
 import { handReleaseDirection, handReleaseVelocity, type DiceReleasePair, type DiceReleaseTransform } from "../firstPerson/diceRelease";
 import { emitDiceCue } from "../firstPerson/diceAudio";
+import { getTableRimSegments, sceneProportions } from '../sceneProportions';
+import { getTableCollisionGeometry } from './tableCollision';
+
+// Composition is static for a mounted scene; share the immutable collider data.
+const tableCollisionGeometry = getTableCollisionGeometry();
+const tableRimSegments = getTableRimSegments();
 
 export interface DicePhysicsProps {
   selectedDice: DiceType[];
@@ -232,23 +238,16 @@ export function DicePhysics({ selectedDice, rollId, rolling, onRollComplete, onR
 
 /** Invisible collision geometry follows the oval tabletop and its physical rim. */
 export function DiceTableCollider() {
-  const segments = 48;
-  const rim = Array.from({ length: segments }, (_, index) => {
-    const a = index / segments * Math.PI * 2;
-    const b = (index + 1) / segments * Math.PI * 2;
-    const x1 = Math.cos(a) * 5.2;
-    const z1 = Math.sin(a) * 3.4;
-    const x2 = Math.cos(b) * 5.2;
-    const z2 = Math.sin(b) * 3.4;
-    return { x: (x1 + x2) / 2, z: (z1 + z2) / 2, length: Math.hypot(x2 - x1, z2 - z1), angle: -Math.atan2(z2 - z1, x2 - x1) };
-  });
+  const rim = tableRimSegments;
+  const surface = tableCollisionGeometry;
   return <RigidBody type="fixed" colliders={false} name="dice-table-collider">
-    <CuboidCollider args={[5.3, 0.15, 3.5]} position={[0, -0.15, 0]} friction={0.9} restitution={0.16} />
+    <TrimeshCollider args={[surface.vertices, surface.indices]} friction={0.9} restitution={0.16} />
+    <CuboidCollider args={surface.halfExtents} position={surface.position} friction={0.9} restitution={0.16} />
     {getDiceZoneColliders().map((wall, index) => <CuboidCollider key={`zone-${index}`}
       args={wall.halfExtents} position={wall.position} friction={0.65} restitution={0.18} />)}
     {rim.map((segment, index) => <CuboidCollider
       key={index}
-      args={[segment.length / 2 + 0.015, 0.13, 0.075]}
+      args={[segment.length / 2 + 0.015, 0.13, sceneProportions.safety.rimHalfWidth]}
       position={[segment.x, 0.08, segment.z]}
       rotation={[0, segment.angle, 0]}
       friction={0.7}

@@ -10,14 +10,14 @@ import { CARD_BACK_TEXTURE } from './cardTextures';
 
 function getCardTexture(card?: CardModel): string {
   if (!card) return CARD_BACK_TEXTURE;
-  if (card.kind === "number") return publicAsset(`cards/fronts/number${card.value}.png`);
-  if (card.kind === "joker") return publicAsset("cards/fronts/joker.png");
-  if (card.kind === "effectTrigger") return publicAsset("cards/fronts/effect-trigger.png");
+  if (card.kind === "number") return publicAsset(`cards/fronts/number${card.value}.webp`);
+  if (card.kind === "joker") return publicAsset("cards/fronts/joker.webp");
+  if (card.kind === "effectTrigger") return publicAsset("cards/fronts/effect-trigger.webp");
   const effects = {
     reroll: "reroll", loseTurn: "lose-turn",
     blockOpponent: "block-opponent", drawNumber: "draw-number",
   };
-  return publicAsset(`cards/fronts/${effects[card.effect]}.png`);
+  return publicAsset(`cards/fronts/${effects[card.effect]}.webp`);
 }
 
 export interface Card3DProps {

@@ -25,7 +25,7 @@ interface TableCenterProps {
   currentRollResults?: [number, number] | null;
 }
 
-const CARD_BACK = publicAsset("cards/back.png");
+const CARD_BACK = publicAsset("cards/back.webp");
 
 export function TableCenter({
   numericDeckCount,
@@ -245,22 +245,22 @@ function DeckStack({
 
 function getCardFrontImage(card: CardModel) {
   if (card.kind === "number") {
-    return publicAsset(`cards/fronts/number${card.value}.png`);
+    return publicAsset(`cards/fronts/number${card.value}.webp`);
   }
-  if (card.kind === "joker") return publicAsset("cards/fronts/joker.png");
+  if (card.kind === "joker") return publicAsset("cards/fronts/joker.webp");
   if (card.kind === "effectTrigger") {
-    return publicAsset("cards/fronts/effect-trigger.png");
+    return publicAsset("cards/fronts/effect-trigger.webp");
   }
   if (card.kind === "storedEffect") {
-    if (card.effect === "reroll") return publicAsset("cards/fronts/reroll.png");
+    if (card.effect === "reroll") return publicAsset("cards/fronts/reroll.webp");
     if (card.effect === "loseTurn") {
-      return publicAsset("cards/fronts/lose-turn.png");
+      return publicAsset("cards/fronts/lose-turn.webp");
     }
     if (card.effect === "blockOpponent") {
-      return publicAsset("cards/fronts/block-opponent.png");
+      return publicAsset("cards/fronts/block-opponent.webp");
     }
     if (card.effect === "drawNumber") {
-      return publicAsset("cards/fronts/draw-number.png");
+      return publicAsset("cards/fronts/draw-number.webp");
     }
   }
   return CARD_BACK;

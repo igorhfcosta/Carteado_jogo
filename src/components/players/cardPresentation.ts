@@ -4,31 +4,31 @@ import {publicAsset} from '../../utils/assets';
 
 export function getCardFrontImage(card: CardModel) {
   if (card.kind === "number") {
-    return publicAsset(`cards/fronts/number${card.value}.png`);
+    return publicAsset(`cards/fronts/number${card.value}.webp`);
   }
 
   if (card.kind === "joker") {
-    return publicAsset("cards/fronts/joker.png");
+    return publicAsset("cards/fronts/joker.webp");
   }
 
   if (card.kind === "effectTrigger") {
-    return publicAsset("cards/fronts/effect-trigger.png");
+    return publicAsset("cards/fronts/effect-trigger.webp");
   }
 
   if (card.kind === "storedEffect") {
-    if (card.effect === "reroll") return publicAsset("cards/fronts/reroll.png");
+    if (card.effect === "reroll") return publicAsset("cards/fronts/reroll.webp");
     if (card.effect === "loseTurn") {
-      return publicAsset("cards/fronts/lose-turn.png");
+      return publicAsset("cards/fronts/lose-turn.webp");
     }
     if (card.effect === "blockOpponent") {
-      return publicAsset("cards/fronts/block-opponent.png");
+      return publicAsset("cards/fronts/block-opponent.webp");
     }
     if (card.effect === "drawNumber") {
-      return publicAsset("cards/fronts/draw-number.png");
+      return publicAsset("cards/fronts/draw-number.webp");
     }
   }
 
-  return publicAsset("cards/fronts/number1.png"); // fallback
+  return publicAsset("cards/fronts/number1.webp"); // fallback
 }
 
 function getStoredEffectTitle(effect: StoredEffectType, language: LanguageCode) {

@@ -6,6 +6,8 @@ import { Quaternion, Vector3 } from 'three';
 import { createDieDefinition } from '../dice/diceGeometry.ts';
 import { readDieResult } from '../utils/diceResult.ts';
 import { diceZoneBounds as bounds, getDiceReleaseTransform, getDiceThrowImpulse, getDiceZoneColliders, isInsideDiceZone } from '../dice/diceZone.ts';
+import { getTableCollisionGeometry } from '../dice/tableCollision.ts';
+import { getTableRimSegments, sceneProportions } from '../sceneProportions.ts';
 
 test('72 first-person paired throws stay inside the dice zone and resolve from physical orientations', async () => {
   await RAPIER.init();
@@ -15,7 +17,10 @@ test('72 first-person paired throws stay inside the dice zone and resolve from p
   for (const pair of pairs) for (let trial=0; trial<12; trial++) {
     const world = new RAPIER.World({x:0,y:-9.81,z:0});
     try {
-      world.createCollider(RAPIER.ColliderDesc.cuboid(5.3,.15,3.5).setTranslation(0,-.15,0).setFriction(.9).setRestitution(.16));
+      const surface=getTableCollisionGeometry();
+      world.createCollider(RAPIER.ColliderDesc.trimesh(surface.vertices,surface.indices).setFriction(.9).setRestitution(.16));
+      world.createCollider(RAPIER.ColliderDesc.cuboid(...surface.halfExtents).setTranslation(...surface.position).setFriction(.9).setRestitution(.16));
+      for(const s of getTableRimSegments())world.createCollider(RAPIER.ColliderDesc.cuboid(s.length/2+.015,.13,sceneProportions.safety.rimHalfWidth).setTranslation(s.x,.08,s.z).setRotation(new Quaternion().setFromAxisAngle(new Vector3(0,1,0),s.angle)).setFriction(.7).setRestitution(.2));
       for(const wall of getDiceZoneColliders()) world.createCollider(RAPIER.ColliderDesc.cuboid(...wall.halfExtents).setTranslation(...wall.position).setFriction(.65).setRestitution(.18));
       const definitions=pair.map(createDieDefinition);
       const bodies=definitions.map((definition,index)=>{

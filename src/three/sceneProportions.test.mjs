@@ -1,21 +1,24 @@
 ﻿import test from 'node:test';
 import assert from 'node:assert/strict';
-import {sceneProportions as p,insetOpponentSeat} from './sceneProportions.ts';
+import {sceneProportions as p,insetOpponentSeat,tableSurface,getTableRimSegments} from './sceneProportions.ts';
 import {diceZoneBounds as dice} from './dice/diceZone.ts';
 import {tableLayout} from './utils/tableLayout.ts';
 import {getPlayerPositions,playerSeats} from './utils/playerPositions.ts';
 
 test('smaller felt still supports the complete fixed dice zone and all pile footprints',()=>{
- const a=5.3*p.table.felt,b=3.5*p.table.felt;
+ const a=tableSurface.radiusX,b=tableSurface.radiusZ;
  const inside=(x,z)=>(x/a)**2+(z/b)**2<1;
- for(const x of [dice.minX,dice.maxX])for(const z of [dice.minZ,dice.maxZ])assert(inside(x,z));
+ const margin=p.safety.tabletopMargin;
+ for(const x of [dice.minX-margin,dice.maxX+margin])for(const z of [dice.minZ-margin,dice.maxZ+margin])assert(inside(x,z));
  for(const position of Object.values(tableLayout)){
   for(const dx of [-.44,.44])for(const dz of [-.64,.64])assert(inside(position[0]+dx,position[2]+dz));
   assert(position[0]-.44>dice.maxX);
  }
  assert(p.pileSpacing>.79*.91+.2);
- // The existing physical rim centerline remains within the visible felt.
- for(let i=0;i<96;i++){const t=i/96*Math.PI*2;assert(inside(Math.cos(t)*5.2,Math.sin(t)*3.4));}
+ // Every rim collider corner must remain on the visible felt.
+ for(const s of getTableRimSegments())for(const x of [-s.length/2-.015,s.length/2+.015])for(const z of [-p.safety.rimHalfWidth,p.safety.rimHalfWidth]){
+  assert(inside(s.x+Math.cos(s.angle)*x+Math.sin(s.angle)*z,s.z-Math.sin(s.angle)*x+Math.cos(s.angle)*z));
+ }
 });
 test('seat inset preserves order, viewer, heights and original transforms for 2/3/4 players',()=>{
  const original=structuredClone(playerSeats);
@@ -28,7 +31,7 @@ test('seat inset preserves order, viewer, heights and original transforms for 2/
    const previous=playerSeats[count][i];
    const next=seats[i];assert.deepEqual(next.position,previous.position);assert.equal(next.rotation,previous.rotation);
    const visual=insetOpponentSeat(next.position);assert.equal(visual[1],previous.position[1]);
-   assert(Math.abs(Math.hypot(visual[0]-previous.position[0],visual[2]-previous.position[2])-.15)<1e-7);
+   assert(Math.abs(Math.hypot(visual[0]-previous.position[0],visual[2]-previous.position[2])-p.opponentInset)<1e-7);
   }
  }
  assert.deepEqual(playerSeats,original);

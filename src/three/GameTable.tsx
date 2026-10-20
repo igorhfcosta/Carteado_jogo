@@ -1,7 +1,7 @@
 ﻿import { useEffect, useMemo } from "react";
 import { CanvasTexture, RepeatWrapping, SRGBColorSpace } from "three";
 import { useRenderLifecycle } from './renderDiagnostics';
-import { sceneProportions } from './sceneProportions';
+import { sceneProportions, tableSurface } from './sceneProportions';
 
 /** Procedural felt, generated once and released with the scene. No downloaded assets. */
 function useFeltTexture() {
@@ -45,11 +45,11 @@ export function GameTable() {
         <cylinderGeometry args={[1, 1, 0.13, 96]} />
         <meshStandardMaterial color="#2a2023" roughness={0.6} />
       </mesh>
-      <mesh position={[0, -0.025, 0]} scale={[5.3*scale.felt, 1, 3.5*scale.felt]} receiveShadow>
+      <mesh position={[0, -0.025, 0]} scale={[tableSurface.radiusX, 1, tableSurface.radiusZ]} receiveShadow>
         <cylinderGeometry args={[1, 1, 0.05, 96]} />
         <meshStandardMaterial color="#3e285e" map={felt} roughness={0.98} metalness={0} />
       </mesh>
-      <mesh position={[0, 0.015, 0]} rotation={[-Math.PI / 2, 0, 0]} scale={[5.3*scale.felt+.04, 3.5*scale.felt+.04, 1]}>
+      <mesh position={[0, 0.015, 0]} rotation={[-Math.PI / 2, 0, 0]} scale={[tableSurface.radiusX+.04, tableSurface.radiusZ+.04, 1]}>
         <torusGeometry args={[1, 0.004, 6, 128]} />
         <meshStandardMaterial color="#a583d7" emissive="#8651b4" emissiveIntensity={0.65} />
       </mesh>

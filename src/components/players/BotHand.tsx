@@ -312,7 +312,7 @@ cardBack: {
   height: "81px",
   borderRadius: "12px",
   overflow: "hidden",
-  backgroundImage: `url(${publicAsset("cards/back.png")})`,
+  backgroundImage: `url(${publicAsset("cards/back.webp")})`,
   backgroundSize: "cover",
   backgroundPosition: "center",
   backgroundRepeat: "no-repeat",
