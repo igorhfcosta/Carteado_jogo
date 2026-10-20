@@ -25,8 +25,10 @@ import { OnlineDice } from "./dice/OnlineDice";
 import { RenderMonitor } from './RenderMonitor';
 import { traceRender, useRenderLifecycle } from './renderDiagnostics';
 import { preloadCardTextures } from './cards/cardTextures';
-import type {RefObject} from 'react';
+import {useRef,type RefObject} from 'react';
 import {HumanPlayer} from './human/HumanPlayer';
+import {preloadTableCharacters} from './players/characterAssets';
+import {PreparedCharacterAssets} from './players/PreparedCharacterAssets';
 
 type Props = {
   handZone?:RefObject<HTMLElement|null>;
@@ -45,7 +47,8 @@ type Props = {
 
 export const GameScene = memo(function GameScene({ handZone, characterSync, state, lowQuality, request, onRollComplete, onRollError, animation, diceStage, onDiceMotion, onDiceRelease, onSceneReady }: Props) {
   useRenderLifecycle('GameScene');
-  useEffect(preloadCardTextures, []);
+  const initialPlayers=useRef(state.players);
+  useEffect(()=>{preloadCardTextures();preloadTableCharacters(initialPlayers.current);}, []);
   useEffect(() => traceRender('state', {turn: state.turnNumber, phase: state.phase, status: state.status, lowQuality, diceStage}), [state.turnNumber, state.phase, state.status, lowQuality, diceStage]);
   const text = sceneText(state.language);
   const seats = getPlayerPositions(state.players, state.players[0]?.id);
@@ -59,16 +62,16 @@ export const GameScene = memo(function GameScene({ handZone, characterSync, stat
       <RenderMonitor />
       <GameCamera focusDice={diceStage !== "hidden" && diceStage !== "resolved"} />
       <Lighting />
-      {handZone&&<HumanPlayer handZone={handZone} count={seats.find(seat=>seat.isLocal)?.player.hand.length??0}/>}
       <Suspense fallback={<Html center><span className="scene-caption">{text.loading}</span></Html>}>
+        <PreparedCharacterAssets players={state.players}>
+        {handZone&&<HumanPlayer handZone={handZone} count={seats.find(seat=>seat.isLocal)?.player.hand.length??0}/>}
         <Environment lowQuality={lowQuality} />
         <GameTable />
         {seats.filter((seat) => !seat.isLocal).map((seat) => (
           <PlayerSeat key={seat.player.id} {...seat} language={state.language}
             rigExperiment={import.meta.env.DEV && seat.player.id===seats.find(s=>!s.isLocal)?.player.id}
-            lowQuality={lowQuality} snapshot={characterSnapshot(state, seat.player, diceStage, request?.id ?? 0, characterSync)}
-            isActive={current?.id === seat.player.id}
-            animationState={current?.id !== seat.player.id ? "idle" : state.phase === "rolling" ? "rollingDice" : "thinking"} />
+            snapshot={characterSnapshot(state, seat.player, diceStage, request?.id ?? 0, characterSync)}
+            isActive={current?.id === seat.player.id} />
         ))}
         <CardDeck3D count={state.numericDeck.length} label={text.numeric} kind="numeric" position={tableLayout.numericDeck} />
         <CardDeck3D count={state.effectDeck.length} label={text.effects} kind="effect" position={tableLayout.effectDeck} />
@@ -78,7 +81,7 @@ export const GameScene = memo(function GameScene({ handZone, characterSync, stat
         <Suspense fallback={null}>
           <Physics gravity={[0, -9.81, 0]} timeStep={1 / 60} colliders={false}>
             <DiceTableCollider />
-            <SceneReady onReady={onSceneReady}/>
+            <SceneReady onReady={onSceneReady} opponentIds={seats.filter(seat=>!seat.isLocal).map(seat=>seat.player.id)} human={!!handZone}/>
             {request?.officialResults && diceStage !== 'hidden' && diceStage !== 'preparingRoll' && <OnlineDice key={request.id} request={request} resolved={diceStage === 'resolved'}/>}
             {request && !request.officialResults && diceStage !== "hidden" && diceStage !== "preparingRoll" && <DicePhysics key={request.id} selectedDice={request.dice} rollId={request.id}
               releaseTransforms={request.release}
@@ -88,6 +91,7 @@ export const GameScene = memo(function GameScene({ handZone, characterSync, stat
               onMotionChange={stage => onDiceMotion(request.id, stage)} onRollComplete={values => onRollComplete(request.id, values)} onRollError={() => onRollError(request.id)} />}
           </Physics>
         </Suspense>
+        </PreparedCharacterAssets>
       </Suspense>
     </Canvas>
   );

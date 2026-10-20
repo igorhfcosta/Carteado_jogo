@@ -3,7 +3,7 @@ import { RigAvatar } from '../rig/RigAvatar';
 import type { LanguageCode, PlayerState } from "../../game/state/types";
 import { translate } from "../../i18n";
 import type { ScenePosition } from "../utils/playerPositions";
-import { PlayerAvatar, PlayerChair, type AvatarAnimationState } from "./PlayerAvatar";
+import { PlayerChair } from "./PlayerChair";
 import type { CharacterSnapshot } from "./characterAnimations";
 import { getCharacterIdentity } from "./characterIdentity";
 import { getAvatarScale, insetOpponentSeat, sceneProportions } from '../sceneProportions';
@@ -18,13 +18,11 @@ export interface PlayerSeatProps {
   rotation: number;
   visualIndex?: number;
   isActive?: boolean;
-  animationState?: AvatarAnimationState;
   language?: LanguageCode;
   snapshot?: CharacterSnapshot;
-  lowQuality?: boolean;
 }
 
-export function PlayerSeat({ rigExperiment = false, characterId, player, position, rotation, visualIndex = 1, isActive = false, animationState = "idle", language = "pt-BR", snapshot, lowQuality = false }: PlayerSeatProps) {
+export function PlayerSeat({ rigExperiment = false, characterId, player, position, rotation, visualIndex = 1, isActive = false, language = "pt-BR", snapshot }: PlayerSeatProps) {
   // Move model and chair together; nameplates retain their horizontal HUD anchors.
   const side = Math.abs(position[0]) > 3 ? Math.sign(position[0]) : 0;
   const adjusted = insetOpponentSeat(position);
@@ -40,13 +38,12 @@ export function PlayerSeat({ rigExperiment = false, characterId, player, positio
   const character = resolveCharacter(player, resolvedId);
   const avatarScale = getAvatarScale(character.id);
   const avatarOffset = character.placement.seatedHip.map(value => value * (1 - avatarScale)) as ScenePosition;
-  const originalAvatar=<PlayerAvatar player={player} visualIndex={visualIndex} animationState={animationState} snapshot={snapshot} lowQuality={lowQuality} showCards />;
   return (
     <group position={position} rotation={[0, rotation, 0]} scale={seatScale} name={`seat-${player.id}`}>
       <group name="seated-character-offset" position={inset} rotation={[0, side * seats.sideYaw, 0]}>
       <group position={chair.position} scale={chair.scale}><PlayerChair /></group>
       <group name="avatar-presentation-scale" position={avatarOffset} scale={avatarScale}>
-        <RigAvatar snapshot={snapshot} player={player} characterId={resolvedId} debug={import.meta.env.DEV && rigExperiment}>{originalAvatar}</RigAvatar>
+        <RigAvatar snapshot={snapshot} player={player} characterId={resolvedId} debug={import.meta.env.DEV && rigExperiment}/>
       </group>
       <mesh position={[0, -0.51, 0.45]}>
         <boxGeometry args={[1.1, 0.025, 0.018]} />

@@ -1,7 +1,6 @@
 import { Fragment, lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { useGLTF } from '@react-three/drei';
 import { createPortal, useFrame, useThree } from '@react-three/fiber';
-import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { Quaternion, Vector3, type Group } from 'three';
 import type { PlayerState } from '../../game/state/types';
 import { publicAsset } from '../../utils/assets';
@@ -13,17 +12,14 @@ import type { RigControls, RigMeta } from './rigTypes';
 import { getCharacterPosition, type CharacterDefinition } from '../players/characterRegistry';
 import type { CharacterSnapshot } from '../players/characterAnimations';
 import { RigMotion, registerRigMotion } from './rigMotion';
+import {prepareSeatedRig} from './prepareSeatedRig';
 const CardAnchorDebug=import.meta.env.DEV?lazy(()=>import('./CardAnchorDebug').then(m=>({default:m.CardAnchorDebug}))):null;
 const RigSkeleton=import.meta.env.DEV?lazy(()=>import('./RigSkeleton').then(m=>({default:m.RigSkeleton}))):null;
 
 export function RigModel({player,snapshot,character,controls,onReady,onSelect}:{player:PlayerState;snapshot?:CharacterSnapshot;character:CharacterDefinition;controls:RigControls;onReady:(meta:RigMeta)=>void;onSelect:(index:number)=>void}) {
   const asset=useGLTF(publicAsset(character.modelPath));
-  const rig=useMemo(()=>{
-    const data=character.rigProfile.prepare(clone(asset.scene));
-    data.scene.name='unirig-model';
-    data.meshes.forEach(mesh=>{mesh.castShadow=true;mesh.receiveShadow=true;mesh.frustumCulled=false;});
-    return data;
-  },[asset.scene,character.rigProfile]);
+  const rig=useMemo(()=>prepareSeatedRig(asset.scene,character),[asset.scene,character]);
+  const identity=useMemo(()=>({characterId:character.id,rigProfile:character.rigProfile.id}),[character.id,character.rigProfile.id]);
   const root=useRef<Group>(null),placement=useRef<Group>(null),cardVisibility=useRef<Group>(null);
   const scene=useThree(s=>s.scene);
   const animator=useMemo(()=>character.motion&&rig.validProfile?new RigMotion(rig.scene,rig.bones,character.motion,player.id,character.id,rig.poses[character.poses.initial]):null,[rig,character,player.id]);
@@ -59,7 +55,9 @@ export function RigModel({player,snapshot,character,controls,onReady,onSelect}:{
     options.visible=Math.abs(temp.projected.x)<1.15&&Math.abs(temp.projected.y)<1.15&&temp.projected.z<1;
     const automaticAllowed=!reducedMotion&&!controls.animationPaused&&calibrated;
     animator?.observe(snapshot,now,automaticAllowed&&options.visible);
-    const transition=motion.current??={target:null,started:0,from:rig.rest.map(q=>q.clone()),position:new Vector3(...initialPosition),done:false};
+    // The initial pose is already calibrated. Only subsequent DEV pose changes
+    // interpolate; entering a match never transitions out of the imported rest pose.
+    const transition=motion.current??={target:targets,started:now-.7,from:rig.bones.map(b=>b.quaternion.clone()),position:new Vector3(...initialPosition),done:true};
     animator?.resetTranslations();
     if(transition.target!==targets){transition.target=targets;transition.started=clock.elapsedTime;transition.done=false;rig.bones.forEach((b,i)=>transition.from[i].copy(b.quaternion));if(placement.current)transition.position.copy(placement.current.position);}
     const progress=reducedMotion?1:Math.min(1,(clock.elapsedTime-transition.started)/.7);
@@ -93,8 +91,9 @@ export function RigModel({player,snapshot,character,controls,onReady,onSelect}:{
     if(cardVisibility.current)cardVisibility.current.visible=!animator?.animation.hideCards;
     if(root.current)root.current.userData.rigDebug={pose:controls.pose,bones:rig.bones.length,validProfile:rig.validProfile};
     if(root.current&&animator)root.current.userData.characterMotion=animator.diagnostics;
+    if(root.current)root.current.userData.presentationPrepared=transition.done;
   });
-  return <group ref={root} name={`avatar-${player.id}`} userData={{characterId:character.id,rigProfile:character.rigProfile.id}}>
+  return <group ref={root} name={`avatar-${player.id}`} userData={identity}>
     <group ref={placement} position={initialPosition} rotation={character.placement.rotation.map((n,i)=>(n+(i===1?controls.yaw:0))*Math.PI/180) as [number,number,number]} scale={controls.scale}>
       <primitive object={rig.scene} dispose={null}/>
       {RigSkeleton&&controls.bonesVisible&&<Suspense fallback={null}><RigSkeleton rig={rig} selected={controls.selected} onSelect={onSelect}/></Suspense>}

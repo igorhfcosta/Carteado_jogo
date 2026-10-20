@@ -1,4 +1,4 @@
-import {Component,Suspense,useContext,useEffect,useMemo,useRef,type ReactNode,type RefObject} from 'react';
+import {useContext,useEffect,useMemo,useRef,type RefObject} from 'react';
 import {useGLTF} from '@react-three/drei';
 import {useFrame,useThree} from '@react-three/fiber';
 import {Euler,Quaternion,Vector3,type Group,type PerspectiveCamera} from 'three';
@@ -8,12 +8,8 @@ import {HumanContext} from './humanState';
 import {createFullIgor,frameFullBody,ConnectedArmPose} from './fullIgorRig';
 import {getHandSupports,handBlend,type FanBounds,type HumanSettings} from './humanSettings';
 
-class ModelBoundary extends Component<{children:ReactNode},{failed:boolean}>{
-  state={failed:false};static getDerivedStateFromError(){return {failed:true};}
-  render(){return this.state.failed?null:this.props.children;}
-}
 export function HumanPlayer(props:{handZone:RefObject<HTMLElement|null>;count:number}){
-  return <ModelBoundary><Suspense fallback={null}><FullHuman {...props}/></Suspense></ModelBoundary>;
+  return <FullHuman {...props}/>;
 }
 
 function FullHuman({handZone,count}:{handZone:RefObject<HTMLElement|null>;count:number}){
@@ -55,7 +51,7 @@ function FullHuman({handZone,count}:{handZone:RefObject<HTMLElement|null>;count:
     if(!context||!root.current||!body.current)return;
     const c=context.settings,b=bounds.current,p=frame.current,fov=(camera as PerspectiveCamera).fov;
     root.current.visible=c.enabled&&b.visible&&count>0;
-    if(!root.current.visible){p.ready=false;return;}
+    if(!root.current.visible){root.current.userData.presentationPrepared=!c.enabled||count===0;p.ready=false;return;}
     camera.getWorldPosition(root.current.position);camera.getWorldQuaternion(root.current.quaternion);
     const changed=p.config!==c||p.metrics!==b||p.width!==size.width||p.height!==size.height||p.fov!==fov;
     if(changed){
@@ -84,6 +80,7 @@ function FullHuman({handZone,count}:{handZone:RefObject<HTMLElement|null>;count:
       if(import.meta.env.DEV)root.current.userData.humanPlayer={count,calibration:c.calibration,bounds:{...b},left:p.left.toArray(),right:p.right.toArray(),
         vertices:model.rig.meshes.reduce((n,m)=>n+m.geometry.getAttribute('position').count,0),normalPosition:layout.position.toArray(),scale:layout.scale};
     }
+    root.current.userData.presentationPrepared=p.ready;
     if(import.meta.env.DEV&&c.calibration){
       const inspectUnit=8*Math.tan(fov*Math.PI/360)/size.height;
       model.box.getSize(p.size);model.box.getCenter(p.center);
