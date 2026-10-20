@@ -7,3 +7,4 @@
 @media(max-width:600px){.rig-debug-toggle{top:14px;left:72px}.rig-debug-panel{top:124px;max-height:calc(100dvh - 220px)}.rig-debug-panel button,.rig-debug-panel select{min-height:44px}.rig-debug-panel input[type=range]{min-height:32px}}
 .rig-anchor-panel textarea { box-sizing:border-box; width:100%; resize:vertical; font:11px/1.35 monospace; color:#efe4ff; background:#1a1025; border:1px solid #795096; border-radius:6px; }
 .rig-anchor-panel input[type="number"] { width:100%; box-sizing:border-box; }
+.rig-animation-buttons{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}.rig-animation-buttons button{font-size:11px;text-align:left}.rig-animation-lab h3{font-size:14px;margin:12px 0 4px}.rig-animation-diagnostic{padding:8px;background:#ffffff08;border-radius:6px;font-variant-numeric:tabular-nums}

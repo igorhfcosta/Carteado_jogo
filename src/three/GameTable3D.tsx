@@ -40,7 +40,7 @@ export default function GameTable3D({ game, onOpenSettings, isFullscreenMode, tu
       data-dice-stage={dice.stage} data-visible-dice={dice.stage === "hidden" ? "" : dice.request?.dice.join(",")}>
       <div className="game3d-content" inert={phonePortrait || undefined} aria-hidden={phonePortrait || undefined}>
       <div className="game3d-canvas" aria-label="Mesa de jogo em 3D">
-        <GameScene state={state} lowQuality={lowQuality} request={dice.request} onSceneReady={onSceneReady}
+        <GameScene characterSync={game.mode==='online'?game.online:undefined} state={state} lowQuality={lowQuality} request={dice.request} onSceneReady={onSceneReady}
           onRollComplete={dice.complete} onRollError={dice.fail} onDiceRelease={dice.release}
           diceStage={dice.stage} onDiceMotion={dice.progress}
           animation={derived.drawAnimation} />

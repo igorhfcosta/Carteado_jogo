@@ -27,6 +27,7 @@ import { traceRender, useRenderLifecycle } from './renderDiagnostics';
 import { preloadCardTextures } from './cards/cardTextures';
 
 type Props = {
+  characterSync?: {epoch?:string;revision?:number;connected?:boolean};
   onSceneReady?: () => void;
   state: GameState;
   lowQuality: boolean;
@@ -39,7 +40,7 @@ type Props = {
   animation: GameTableProps["game"]["derived"]["drawAnimation"];
 };
 
-export const GameScene = memo(function GameScene({ state, lowQuality, request, onRollComplete, onRollError, animation, diceStage, onDiceMotion, onDiceRelease, onSceneReady }: Props) {
+export const GameScene = memo(function GameScene({ characterSync, state, lowQuality, request, onRollComplete, onRollError, animation, diceStage, onDiceMotion, onDiceRelease, onSceneReady }: Props) {
   useRenderLifecycle('GameScene');
   useEffect(preloadCardTextures, []);
   useEffect(() => traceRender('state', {turn: state.turnNumber, phase: state.phase, status: state.status, lowQuality, diceStage}), [state.turnNumber, state.phase, state.status, lowQuality, diceStage]);
@@ -61,7 +62,7 @@ export const GameScene = memo(function GameScene({ state, lowQuality, request, o
         {seats.filter((seat) => !seat.isLocal).map((seat) => (
           <PlayerSeat key={seat.player.id} {...seat} language={state.language}
             rigExperiment={import.meta.env.DEV && seat.player.id===seats.find(s=>!s.isLocal)?.player.id}
-            lowQuality={lowQuality} snapshot={characterSnapshot(state, seat.player, diceStage, request?.id ?? 0)}
+            lowQuality={lowQuality} snapshot={characterSnapshot(state, seat.player, diceStage, request?.id ?? 0, characterSync)}
             isActive={current?.id === seat.player.id}
             animationState={current?.id !== seat.player.id ? "idle" : state.phase === "rolling" ? "rollingDice" : "thinking"} />
         ))}

@@ -492,7 +492,7 @@ export function useOnlineGame({
   return {
     mode: "online" as const,
     actionError,
-    online: {roll:room?.currentRoll??null,turnStartedAt:room?.turnStartedAt??null,turnDuration:room?.turnDuration??60000,clockOffset,connected:connection==='online'},
+    online: {epoch:room?.matchId??roomCode,revision:room?.revision,roll:room?.currentRoll??null,turnStartedAt:room?.turnStartedAt??null,turnDuration:room?.turnDuration??60000,clockOffset,connected:connection==='online'},
     state,
     dispatch: () => undefined,
     derived: {

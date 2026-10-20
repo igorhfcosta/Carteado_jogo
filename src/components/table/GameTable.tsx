@@ -86,7 +86,7 @@ export type GameTableProps = {
       handlePrimaryAction: () => void;
     };
     mode?: "local" | "online";
-    online?: {roll: {rollId:string;dice:[DiceType,DiceType];results:[number,number];rolledBy:string;createdAt:number}|null;turnStartedAt:number|null;turnDuration:number;clockOffset:number;connected:boolean};
+    online?: {epoch?:string;revision?:number;roll: {rollId:string;dice:[DiceType,DiceType];results:[number,number];rolledBy:string;createdAt:number}|null;turnStartedAt:number|null;turnDuration:number;clockOffset:number;connected:boolean};
   };
   isFullscreenMode: boolean;
   turnTimeRemaining?: number;

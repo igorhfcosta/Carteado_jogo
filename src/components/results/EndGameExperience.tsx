@@ -28,16 +28,20 @@ function ResultsSequence({state,localPlayerId,online,onReplay,onMenu}:Omit<Param
   const model=resultModel(state,localPlayerId);
   const text=copy[state.language];
   const t=(key:string)=>translate(state.language,key);
-  const initial=useRef({placements:state.placements,endReason:state.endReason});
+  const initial=useRef({placements:state.placements,endReason:state.endReason,localPlayerId});
   useEffect(()=>{
+    const winner=initial.current.placements?.find(p=>p.confirmed&&p.place===1&&!p.automatic);
+    const fresh=winner?.finishedAt!==null&&winner?.finishedAt!==undefined&&Math.abs(Date.now()-winner.finishedAt)<2500;
+    const sceneVisible=!!document.querySelector('.game3d-canvas canvas');
+    const showCelebration=sceneVisible&&fresh&&winner?.playerId!==initial.current.localPlayerId&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const reveal=window.setTimeout(()=>{
       setStage('revealing-overlay');
       window.dispatchEvent(new CustomEvent('carteado:winnerReveal',{detail:initial.current}));
-    },1100);
+    },showCelebration?3350:1100);
     const open=window.setTimeout(()=>{
       setStage('showing-results');
       window.dispatchEvent(new CustomEvent('carteado:resultsOpen',{detail:initial.current}));
-    },1500);
+    },showCelebration?3750:1500);
     return ()=>{clearTimeout(reveal);clearTimeout(open);};
   },[]);
   useEffect(()=>{

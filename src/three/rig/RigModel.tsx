@@ -24,13 +24,16 @@ export function RigModel({player,snapshot,character,controls,onReady,onSelect}:{
     data.meshes.forEach(mesh=>{mesh.castShadow=true;mesh.receiveShadow=true;mesh.frustumCulled=false;});
     return data;
   },[asset.scene,character.rigProfile]);
-  const root=useRef<Group>(null),placement=useRef<Group>(null);
+  const root=useRef<Group>(null),placement=useRef<Group>(null),cardVisibility=useRef<Group>(null);
   const scene=useThree(s=>s.scene);
-  const animator=useMemo(()=>character.motion&&rig.validProfile?new RigMotion(rig.scene,rig.bones,character.motion,player.id):null,[rig,character,player.id]);
+  const animator=useMemo(()=>character.motion&&rig.validProfile?new RigMotion(rig.scene,rig.bones,character.motion,player.id,character.id,rig.poses[character.poses.initial]):null,[rig,character,player.id]);
   useEffect(()=>animator?registerRigMotion(scene,player.id,animator):undefined,[animator,scene,player.id]);
   const [initialPosition]=useState<[number,number,number]>(()=>getCharacterPosition(character,rig.hip,
     {...controls,seated:controls.pose!=='rest'&&rig.validProfile}).toArray());
-  const temp=useMemo(()=>({q:new Quaternion(),wiggle:new Quaternion(),axis:new Vector3(1,0,0),position:new Vector3()}),[]);
+  const temp=useMemo(()=>({q:new Quaternion(),wiggle:new Quaternion(),axis:new Vector3(1,0,0),position:new Vector3(),cameraQ:new Quaternion(),lastCameraQ:new Quaternion(),projected:new Vector3()}),[]);
+  const frameOptions=useRef({reduced:false,visible:true,cameraStable:false});
+  const head=useMemo(()=>rig.bones.find(b=>b.name===character.motion?.head)??rig.scene,[rig,character]);
+  const calibrated=controls.pose===character.poses.initial&&!controls.wiggle&&Object.keys(controls.offsets).length===0;
   const targets=useMemo(()=>({quaternions:rig.poses[rig.validProfile?controls.pose:'rest'].map(q=>q.clone()),
     offsets:controls.offsets,wiggle:controls.wiggle,selected:controls.selected,scale:controls.scale,height:controls.height,yaw:controls.yaw,
     position:getCharacterPosition(character,rig.hip,{scale:controls.scale,yaw:controls.yaw,height:controls.height,seated:controls.pose!=='rest'&&rig.validProfile})}),
@@ -40,13 +43,22 @@ export function RigModel({player,snapshot,character,controls,onReady,onSelect}:{
     const socket=resolveCardAnchor(rig,config);
     return socket?[{...socket,name:name as CardAnchorName,config}]:[];
   }),[rig,controls.anchors]);
-  const reducedMotion=useMemo(()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches,[]);
+  const [reducedMotion,setReducedMotion]=useState(()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  useEffect(()=>{const media=window.matchMedia('(prefers-reduced-motion: reduce)');const changed=()=>setReducedMotion(media.matches);media.addEventListener('change',changed);return ()=>media.removeEventListener('change',changed);},[]);
   useEffect(()=>{
     onReady({info:rig.info,validProfile:rig.validProfile,clips:asset.animations.length,
       vertices:rig.meshes.reduce((n,m)=>n+m.geometry.getAttribute('position').count,0)});
     return ()=>{rig.meshes.forEach(mesh=>mesh.skeleton.dispose());};
   },[rig,asset.animations.length,onReady]);
-  useFrame(({clock})=>{
+  useFrame(({clock,camera})=>{
+    const now=clock.elapsedTime,options=frameOptions.current;
+    camera.getWorldQuaternion(temp.cameraQ);
+    options.reduced=reducedMotion;options.cameraStable=temp.cameraQ.angleTo(temp.lastCameraQ)<.0015;
+    temp.lastCameraQ.copy(temp.cameraQ);
+    head.getWorldPosition(temp.projected).project(camera);
+    options.visible=Math.abs(temp.projected.x)<1.15&&Math.abs(temp.projected.y)<1.15&&temp.projected.z<1;
+    const automaticAllowed=!reducedMotion&&!controls.animationPaused&&calibrated;
+    animator?.observe(snapshot,now,automaticAllowed&&options.visible);
     const transition=motion.current??={target:null,started:0,from:rig.rest.map(q=>q.clone()),position:new Vector3(...initialPosition),done:false};
     animator?.resetTranslations();
     if(transition.target!==targets){transition.target=targets;transition.started=clock.elapsedTime;transition.done=false;rig.bones.forEach((b,i)=>transition.from[i].copy(b.quaternion));if(placement.current)transition.position.copy(placement.current.position);}
@@ -65,10 +77,10 @@ export function RigModel({player,snapshot,character,controls,onReady,onSelect}:{
       if(controls.wiggle&&i===controls.selected&&!reducedMotion)bone.quaternion.multiply(temp.wiggle.setFromAxisAngle(temp.axis,Math.sin(clock.elapsedTime*Math.PI)*Math.PI/180*8*eased));
     });
     transition.done=progress===1;
-    const animate=animator&&!reducedMotion&&!controls.animationPaused&&controls.pose===character.poses.initial&&!controls.wiggle&&Object.keys(controls.offsets).length===0&&transition.done;
-    animator?.setEnabled(!!animate);
+    const animate=animator&&(!controls.animationPaused||animator.animation.manual)&&calibrated&&transition.done;
+    animator?.setEnabled(!!animate&&!reducedMotion);
     if(animate){
-      animator.update(clock.elapsedTime,snapshot,controls.activeAnchor==='leftHandCardAnchor');
+      animator.update(clock.elapsedTime,snapshot,controls.activeAnchor==='leftHandCardAnchor',options);
       const event=animator.gesture;
       if(event){
         rig.scene.updateWorldMatrix(true,true);
@@ -78,6 +90,7 @@ export function RigModel({player,snapshot,character,controls,onReady,onSelect}:{
         if(free&&fan)animator.trackSockets(free,fan,freeConfig?.fan.cardScale??.31);
       }
     }else animator?.cancel();
+    if(cardVisibility.current)cardVisibility.current.visible=!animator?.animation.hideCards;
     if(root.current)root.current.userData.rigDebug={pose:controls.pose,bones:rig.bones.length,validProfile:rig.validProfile};
     if(root.current&&animator)root.current.userData.characterMotion=animator.diagnostics;
   });
@@ -87,13 +100,13 @@ export function RigModel({player,snapshot,character,controls,onReady,onSelect}:{
       {RigSkeleton&&controls.bonesVisible&&<Suspense fallback={null}><RigSkeleton rig={rig} selected={controls.selected} onSelect={onSelect}/></Suspense>}
       {anchors.map(anchor=><Fragment key={anchor.name}>{createPortal(<group name={anchor.name} position={anchor.position} quaternion={anchor.quaternion}>
         <group name="card-anchor-fan-frame" scale={(anchor.config.scale??1)/controls.scale} rotation={[anchor.config.fan.tilt*Math.PI/180,0,0]}>
-          {controls.activeAnchor===anchor.name&&<OpponentHand count={player.hand.length} position={[0,0,0]} fan={anchor.config.fan}/>}
+          {controls.activeAnchor===anchor.name&&<group ref={cardVisibility} name="character-card-visibility"><OpponentHand count={player.hand.length} position={[0,0,0]} fan={anchor.config.fan}/></group>}
           {CardAnchorDebug&&controls.anchorsVisible&&<Suspense fallback={null}><CardAnchorDebug fan={anchor.config.fan} count={player.hand.length} selected={controls.selectedAnchor===anchor.name}/></Suspense>}
         </group>
       </group>,anchor.bone)}</Fragment>)}
     </group>
     {/* Keep the existing game fan and its animation endpoint, with hidden faces. */}
-    {!anchors.some(a=>a.name===controls.activeAnchor)&&<OpponentHand count={player.hand.length}/>}
+    {!anchors.some(a=>a.name===controls.activeAnchor)&&<group ref={cardVisibility} name="character-card-visibility"><OpponentHand count={player.hand.length}/></group>}
     {controls.pose==='reach'&&<group name="rig-test-card-target"><Card3D faceDown scale={.23} position={[-.18,.08,1.12]} rotation={[-Math.PI/2,0,.1]}/></group>}
   </group>;
 }

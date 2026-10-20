@@ -6,16 +6,18 @@ import { hasPlayableCard } from "../../game/rules/gameRules.ts";
 export type AvatarAnimationState = "idle" | "attentive" | "passingTurn" | "finishedIdle" | "thinking" | "drawingCard" | "playingCard" | "rollingDice" | "happy" | "surprised" | "disappointed" | "winning";
 export type CharacterLookTarget = "table" | "hand" | "dice" | "discard" | "deck" | "active";
 export interface CharacterSnapshot {
+  epoch?: string; revision?: number; connected?: boolean; turn?: number; bot?: boolean; language?: GameState["language"];
   playerId: string; active: boolean; winner: boolean; finished: boolean;
   placed?: boolean; place?: number | null; automatic?: boolean; dealing?: boolean;
   effectsUsed?: number; effectsTotal?: number; activeTarget?: ScenePosition;
   bought: number; discarded: number; skipped: number;
   rollId: number; resolved: boolean; rolling: boolean; playable: boolean; doubles: boolean;
 }
-export function characterSnapshot(state: GameState, player: PlayerState, stage: DiceVisualStage, rollId: number): CharacterSnapshot {
+export function characterSnapshot(state: GameState, player: PlayerState, stage: DiceVisualStage, rollId: number, sync?: {epoch?:string;revision?:number;connected?:boolean}): CharacterSnapshot {
   const placement = state.placements?.find(p => p.playerId === player.id && p.confirmed);
   const activeTarget = getPlayerPositions(state.players, state.players[0]?.id).find(s => s.player.id === state.players[state.currentPlayerIndex]?.id)?.position;
   return {
+    ...sync, turn: state.turnNumber, bot: player.type === "bot", language: state.language,
     placed: !!placement, place: placement?.place, automatic: placement?.automatic,
     dealing: state.phase === "dealing", activeTarget,
     effectsUsed: player.stats.effectsUsed ?? 0,

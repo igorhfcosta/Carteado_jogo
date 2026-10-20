@@ -28,6 +28,6 @@ function CharacterInstance({player,snapshot,debug,character,children}:{player:Pl
     <AssetBoundary fallback={children}><Suspense fallback={children}>
       <Model snapshot={snapshot} player={player} character={character} controls={controls} onReady={ready} onSelect={select}/>
     </Suspense></AssetBoundary>
-    {debug&&Debug&&<Suspense fallback={null}><Debug player={player} character={character} controls={controls} setControls={setControls} meta={meta}/></Suspense>}
+    {debug&&Debug&&<Suspense fallback={null}><Debug language={snapshot?.language} player={player} character={character} controls={controls} setControls={setControls} meta={meta}/></Suspense>}
   </>;
 }
