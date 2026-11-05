@@ -1,0 +1,82 @@
+[
+  {
+    "id": "ana",
+    "emotion": "happy",
+    "prompt": "Use case: identity-preserve. Asset type: editable orthographic character texture reference. Edit target: attached ORIGINAL Ana, blue haired female cartoon character. Make this one facial expression: happy, warmly satisfied: partly narrowed smiling eyes, welcoming eyebrows, subtle stronger smile corners, keep eyes OPEN. Keep pixel-perfect identical framing, face silhouette, head tilt, hair, skin tone, nose, ears, lighting, resolution, neck, teeth and facial identity. Change ONLY drawn eye/pupil/eyelid shapes, eyebrows and small mouth-corner creases. Preserve her blue hair, red lips, nose jewelry; do not add teeth. Do not move eye centers. No new objects, no text, no extra eyes, no new accessories, no facial geometry changes. Original flat atlas colors, no new shadows or lighting. Produce ONE square image, not a grid."
+  },
+  {
+    "id": "ana",
+    "emotion": "veryHappy",
+    "prompt": "Use case: identity-preserve. Asset type: editable orthographic character texture reference. Edit target: attached ORIGINAL Ana, blue haired female cartoon character. Make this one facial expression: very happy, clear celebration: upward smiling closed-eye crescents, raised relaxed eyebrows, smile-corner creases. Keep pixel-perfect identical framing, face silhouette, head tilt, hair, skin tone, nose, ears, lighting, resolution, neck, teeth and facial identity. Change ONLY drawn eye/pupil/eyelid shapes, eyebrows and small mouth-corner creases. Preserve her blue hair, red lips, nose jewelry; do not add teeth. Do not move eye centers. No new objects, no text, no extra eyes, no new accessories, no facial geometry changes. Original flat atlas colors, no new shadows or lighting. Produce ONE square image, not a grid."
+  },
+  {
+    "id": "ana",
+    "emotion": "thinking",
+    "prompt": "Use case: identity-preserve. Asset type: editable orthographic character texture reference. Edit target: attached ORIGINAL Ana, blue haired female cartoon character. Make this one facial expression: thinking and concentrating: one slightly lowered focused eyebrow, attentive partly lowered upper lids, composed thoughtful gaze; do NOT look sad. Keep pixel-perfect identical framing, face silhouette, head tilt, hair, skin tone, nose, ears, lighting, resolution, neck, teeth and facial identity. Change ONLY drawn eye/pupil/eyelid shapes, eyebrows and small mouth-corner creases. Preserve her blue hair, red lips, nose jewelry; do not add teeth. Do not move eye centers. No new objects, no text, no extra eyes, no new accessories, no facial geometry changes. Original flat atlas colors, no new shadows or lighting. Produce ONE square image, not a grid."
+  },
+  {
+    "id": "ana",
+    "emotion": "confused",
+    "prompt": "Use case: identity-preserve. Asset type: editable orthographic character texture reference. Edit target: attached ORIGINAL Ana, blue haired female cartoon character. Make this one facial expression: confused and hesitant: one eyebrow distinctly raised and the other mildly knit, one eye slightly narrowed; asymmetric doubt, distinct from concentration. Keep pixel-perfect identical framing, face silhouette, head tilt, hair, skin tone, nose, ears, lighting, resolution, neck, teeth and facial identity. Change ONLY drawn eye/pupil/eyelid shapes, eyebrows and small mouth-corner creases. Preserve her blue hair, red lips, nose jewelry; do not add teeth. Do not move eye centers. No new objects, no text, no extra eyes, no new accessories, no facial geometry changes. Original flat atlas colors, no new shadows or lighting. Produce ONE square image, not a grid."
+  },
+  {
+    "id": "ana",
+    "emotion": "surprised",
+    "prompt": "Use case: identity-preserve. Asset type: editable orthographic character texture reference. Edit target: attached ORIGINAL Ana, blue haired female cartoon character. Make this one facial expression: surprised: eyebrows noticeably higher with curved arches, eyes a little wider, keep the original mouth opening and all teeth. Keep pixel-perfect identical framing, face silhouette, head tilt, hair, skin tone, nose, ears, lighting, resolution, neck, teeth and facial identity. Change ONLY drawn eye/pupil/eyelid shapes, eyebrows and small mouth-corner creases. Preserve her blue hair, red lips, nose jewelry; do not add teeth. Do not move eye centers. No new objects, no text, no extra eyes, no new accessories, no facial geometry changes. Original flat atlas colors, no new shadows or lighting. Produce ONE square image, not a grid."
+  },
+  {
+    "id": "ana",
+    "emotion": "frustrated",
+    "prompt": "Use case: identity-preserve. Asset type: editable orthographic character texture reference. Edit target: attached ORIGINAL Ana, blue haired female cartoon character. Make this one facial expression: frustrated: eyebrows angled down toward center, tense upper eyelids, slight tension at mouth corners; preserve original mouth anatomy. Keep pixel-perfect identical framing, face silhouette, head tilt, hair, skin tone, nose, ears, lighting, resolution, neck, teeth and facial identity. Change ONLY drawn eye/pupil/eyelid shapes, eyebrows and small mouth-corner creases. Preserve her blue hair, red lips, nose jewelry; do not add teeth. Do not move eye centers. No new objects, no text, no extra eyes, no new accessories, no facial geometry changes. Original flat atlas colors, no new shadows or lighting. Produce ONE square image, not a grid."
+  },
+  {
+    "id": "ana",
+    "emotion": "sad",
+    "prompt": "Use case: identity-preserve. Asset type: editable orthographic character texture reference. Edit target: attached ORIGINAL Ana, blue haired female cartoon character. Make this one facial expression: sad and disappointed: eyebrow INNER ends raised, outer ends sloping downward, downcast upper eyelids, subdued mouth corners; preserve original mouth and teeth. Keep pixel-perfect identical framing, face silhouette, head tilt, hair, skin tone, nose, ears, lighting, resolution, neck, teeth and facial identity. Change ONLY drawn eye/pupil/eyelid shapes, eyebrows and small mouth-corner creases. Preserve her blue hair, red lips, nose jewelry; do not add teeth. Do not move eye centers. No new objects, no text, no extra eyes, no new accessories, no facial geometry changes. Original flat atlas colors, no new shadows or lighting. Produce ONE square image, not a grid."
+  },
+  {
+    "id": "ana",
+    "emotion": "closed",
+    "prompt": "Use case: identity-preserve. Asset type: editable orthographic character texture reference. Edit target: attached ORIGINAL Ana, blue haired female cartoon character. Make this one facial expression: blink auxiliary: relaxed fully CLOSED eyes using delicate horizontal eyelid curves in exactly the original eye locations. Eyebrows, mouth and everything else unchanged. Keep pixel-perfect identical framing, face silhouette, head tilt, hair, skin tone, nose, ears, lighting, resolution, neck, teeth and facial identity. Change ONLY drawn eye/pupil/eyelid shapes, eyebrows and small mouth-corner creases. Preserve her blue hair, red lips, nose jewelry; do not add teeth. Do not move eye centers. No new objects, no text, no extra eyes, no new accessories, no facial geometry changes. Original flat atlas colors, no new shadows or lighting. Produce ONE square image, not a grid."
+  },
+  {
+    "id": "rogerio",
+    "emotion": "happy",
+    "prompt": "Use case: identity-preserve. Asset type: editable orthographic character texture reference. Edit target: attached ORIGINAL Rogério, grey-haired male cartoon character. Make this one facial expression: happy, warmly satisfied: partly narrowed smiling eyes, welcoming eyebrows, subtle stronger smile corners, keep eyes OPEN. Keep pixel-perfect identical framing, face silhouette, head tilt, hair, skin tone, nose, ears, lighting, resolution, neck, teeth and facial identity. Change ONLY drawn eye/pupil/eyelid shapes, eyebrows and small mouth-corner creases. Preserve his wide smile, exactly original teeth, rounded cheeks, broad nose and grey hair. Do not move eye centers. No new objects, no text, no extra eyes, no new accessories, no facial geometry changes. Original flat atlas colors, no new shadows or lighting. Produce ONE square image, not a grid."
+  },
+  {
+    "id": "rogerio",
+    "emotion": "veryHappy",
+    "prompt": "Use case: identity-preserve. Asset type: editable orthographic character texture reference. Edit target: attached ORIGINAL Rogério, grey-haired male cartoon character. Make this one facial expression: very happy, clear celebration: upward smiling closed-eye crescents, raised relaxed eyebrows, smile-corner creases. Keep pixel-perfect identical framing, face silhouette, head tilt, hair, skin tone, nose, ears, lighting, resolution, neck, teeth and facial identity. Change ONLY drawn eye/pupil/eyelid shapes, eyebrows and small mouth-corner creases. Preserve his wide smile, exactly original teeth, rounded cheeks, broad nose and grey hair. Do not move eye centers. No new objects, no text, no extra eyes, no new accessories, no facial geometry changes. Original flat atlas colors, no new shadows or lighting. Produce ONE square image, not a grid."
+  },
+  {
+    "id": "rogerio",
+    "emotion": "thinking",
+    "prompt": "Use case: identity-preserve. Asset type: editable orthographic character texture reference. Edit target: attached ORIGINAL Rogério, grey-haired male cartoon character. Make this one facial expression: thinking and concentrating: one slightly lowered focused eyebrow, attentive partly lowered upper lids, composed thoughtful gaze; do NOT look sad. Keep pixel-perfect identical framing, face silhouette, head tilt, hair, skin tone, nose, ears, lighting, resolution, neck, teeth and facial identity. Change ONLY drawn eye/pupil/eyelid shapes, eyebrows and small mouth-corner creases. Preserve his wide smile, exactly original teeth, rounded cheeks, broad nose and grey hair. Do not move eye centers. No new objects, no text, no extra eyes, no new accessories, no facial geometry changes. Original flat atlas colors, no new shadows or lighting. Produce ONE square image, not a grid."
+  },
+  {
+    "id": "rogerio",
+    "emotion": "confused",
+    "prompt": "Use case: identity-preserve. Asset type: editable orthographic character texture reference. Edit target: attached ORIGINAL Rogério, grey-haired male cartoon character. Make this one facial expression: confused and hesitant: one eyebrow distinctly raised and the other mildly knit, one eye slightly narrowed; asymmetric doubt, distinct from concentration. Keep pixel-perfect identical framing, face silhouette, head tilt, hair, skin tone, nose, ears, lighting, resolution, neck, teeth and facial identity. Change ONLY drawn eye/pupil/eyelid shapes, eyebrows and small mouth-corner creases. Preserve his wide smile, exactly original teeth, rounded cheeks, broad nose and grey hair. Do not move eye centers. No new objects, no text, no extra eyes, no new accessories, no facial geometry changes. Original flat atlas colors, no new shadows or lighting. Produce ONE square image, not a grid."
+  },
+  {
+    "id": "rogerio",
+    "emotion": "surprised",
+    "prompt": "Use case: identity-preserve. Asset type: editable orthographic character texture reference. Edit target: attached ORIGINAL Rogério, grey-haired male cartoon character. Make this one facial expression: surprised: eyebrows noticeably higher with curved arches, eyes a little wider, keep the original mouth opening and all teeth. Keep pixel-perfect identical framing, face silhouette, head tilt, hair, skin tone, nose, ears, lighting, resolution, neck, teeth and facial identity. Change ONLY drawn eye/pupil/eyelid shapes, eyebrows and small mouth-corner creases. Preserve his wide smile, exactly original teeth, rounded cheeks, broad nose and grey hair. Do not move eye centers. No new objects, no text, no extra eyes, no new accessories, no facial geometry changes. Original flat atlas colors, no new shadows or lighting. Produce ONE square image, not a grid."
+  },
+  {
+    "id": "rogerio",
+    "emotion": "frustrated",
+    "prompt": "Use case: identity-preserve. Asset type: editable orthographic character texture reference. Edit target: attached ORIGINAL Rogério, grey-haired male cartoon character. Make this one facial expression: frustrated: eyebrows angled down toward center, tense upper eyelids, slight tension at mouth corners; preserve original mouth anatomy. Keep pixel-perfect identical framing, face silhouette, head tilt, hair, skin tone, nose, ears, lighting, resolution, neck, teeth and facial identity. Change ONLY drawn eye/pupil/eyelid shapes, eyebrows and small mouth-corner creases. Preserve his wide smile, exactly original teeth, rounded cheeks, broad nose and grey hair. Do not move eye centers. No new objects, no text, no extra eyes, no new accessories, no facial geometry changes. Original flat atlas colors, no new shadows or lighting. Produce ONE square image, not a grid."
+  },
+  {
+    "id": "rogerio",
+    "emotion": "sad",
+    "prompt": "Use case: identity-preserve. Asset type: editable orthographic character texture reference. Edit target: attached ORIGINAL Rogério, grey-haired male cartoon character. Make this one facial expression: sad and disappointed: eyebrow INNER ends raised, outer ends sloping downward, downcast upper eyelids, subdued mouth corners; preserve original mouth and teeth. Keep pixel-perfect identical framing, face silhouette, head tilt, hair, skin tone, nose, ears, lighting, resolution, neck, teeth and facial identity. Change ONLY drawn eye/pupil/eyelid shapes, eyebrows and small mouth-corner creases. Preserve his wide smile, exactly original teeth, rounded cheeks, broad nose and grey hair. Do not move eye centers. No new objects, no text, no extra eyes, no new accessories, no facial geometry changes. Original flat atlas colors, no new shadows or lighting. Produce ONE square image, not a grid."
+  },
+  {
+    "id": "rogerio",
+    "emotion": "closed",
+    "prompt": "Use case: identity-preserve. Asset type: editable orthographic character texture reference. Edit target: attached ORIGINAL Rogério, grey-haired male cartoon character. Make this one facial expression: blink auxiliary: relaxed fully CLOSED eyes using delicate horizontal eyelid curves in exactly the original eye locations. Eyebrows, mouth and everything else unchanged. Keep pixel-perfect identical framing, face silhouette, head tilt, hair, skin tone, nose, ears, lighting, resolution, neck, teeth and facial identity. Change ONLY drawn eye/pupil/eyelid shapes, eyebrows and small mouth-corner creases. Preserve his wide smile, exactly original teeth, rounded cheeks, broad nose and grey hair. Do not move eye centers. No new objects, no text, no extra eyes, no new accessories, no facial geometry changes. Original flat atlas colors, no new shadows or lighting. Produce ONE square image, not a grid."
+  }
+]

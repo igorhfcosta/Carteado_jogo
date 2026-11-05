@@ -1,0 +1,18 @@
+{
+  "modelSha256": "83a76d92d51ff965067c1d22187afb9d394bd83908e2092b1c3e8c2d99bb4f77",
+  "originalAtlasSha256": "2bbd901d3d56607e93bc784ae726a6c562fda2b50bfe44a652c8d11434f18c2a",
+  "dimensions": [
+    2048,
+    2048
+  ],
+  "variants": {
+    "closed": {
+      "changedPixels": 11520,
+      "maskPixels": 12136
+    },
+    "happy": {
+      "changedPixels": 1446,
+      "maskPixels": 1521
+    }
+  }
+}

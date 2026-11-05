@@ -18,7 +18,8 @@ export function SceneReady({onReady,opponentIds,human}:{onReady?:()=>void;oppone
   },[scene,onReady]);
   useFrame(()=>{
     const p=progress.current;
-    if(!onReady||p.done||!sceneInstancesPrepared(scene,opponentIds,human))return;
+    // A renderer frame can precede the passive effect that accepts GPU results.
+    if(!p.alive||!onReady||p.done||!sceneInstancesPrepared(scene,opponentIds,human))return;
     if(!p.compiling){
       p.compiling=true;
       void gl.compileAsync(scene,camera).then(()=>{if(p.alive){p.compiled=true;invalidate();}},reason=>{

@@ -1,0 +1,12 @@
+.facial-debug-ui{position:absolute;inset:0;pointer-events:none;font:12px/1.45 system-ui,sans-serif;color:#f4eaff;text-align:left}
+.facial-debug-ui button,.facial-debug-ui input{font:inherit;accent-color:#b58be8}
+.facial-debug-ui button{color:#f4eaff;background:#2d1e3d;border:1px solid #8b6ca7;border-radius:7px;padding:7px;min-height:34px;cursor:pointer}
+.facial-debug-ui button[aria-pressed=true]{background:#674381;border-color:#d4b4ed}.facial-debug-ui button:disabled{opacity:.45;cursor:default}
+.facial-debug-toggle{position:absolute;right:16px;top:16px;pointer-events:auto}
+.facial-debug-panel{position:absolute;right:16px;top:58px;width:min(320px,calc(100vw - 32px));max-height:calc(100dvh - 82px);overflow:auto;box-sizing:border-box;padding:14px;background:#21132ef5;border:1px solid #795096;border-radius:12px;box-shadow:0 8px 24px #0006;pointer-events:auto}
+.facial-debug-panel header,.facial-debug-actions{display:flex;gap:6px;align-items:center;justify-content:space-between;margin-bottom:8px}
+.facial-debug-actions{margin-top:10px}.facial-debug-actions button{flex:1}.facial-debug-panel label{display:block;margin:10px 0}.facial-debug-panel input[type=range]{display:block;width:100%}
+.facial-debug-expressions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.facial-debug-expressions button{min-height:40px}
+.facial-debug-panel dl{display:grid;grid-template-columns:1fr 1.5fr;gap:5px;margin-bottom:0;font-size:11px}.facial-debug-panel dd{margin:0;overflow-wrap:anywhere}.facial-debug-panel small,.facial-debug-panel dt{color:#c9b0dc}
+.facial-debug-preview{height:260px;margin-top:10px;border-radius:8px;overflow:hidden}.facial-debug-panel [role=alert]{color:#ffb9b9}
+.facial-debug-panel details{margin-top:12px;padding-top:8px;border-top:1px solid #76568c}.facial-debug-panel summary{cursor:pointer;padding:4px 0;font-weight:600}.facial-debug-panel input[type=text],.facial-debug-panel select{display:block;box-sizing:border-box;width:100%;margin-top:4px;border:1px solid #8b6ca7;border-radius:6px;background:#2d1e3d;color:#f4eaff;font:inherit;padding:6px}.facial-debug-ui button:focus-visible,.facial-debug-ui input:focus-visible,.facial-debug-ui select:focus-visible{outline:2px solid #e3c4ff;outline-offset:2px}

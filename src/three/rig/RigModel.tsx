@@ -15,6 +15,7 @@ import { RigMotion, registerRigMotion } from './rigMotion';
 import {prepareSeatedRig} from './prepareSeatedRig';
 const CardAnchorDebug=import.meta.env.DEV?lazy(()=>import('./CardAnchorDebug').then(m=>({default:m.CardAnchorDebug}))):null;
 const RigSkeleton=import.meta.env.DEV?lazy(()=>import('./RigSkeleton').then(m=>({default:m.RigSkeleton}))):null;
+const CharacterReactions=lazy(()=>import('../facial/IgorReactions'));
 
 export function RigModel({player,snapshot,character,controls,onReady,onSelect}:{player:PlayerState;snapshot?:CharacterSnapshot;character:CharacterDefinition;controls:RigControls;onReady:(meta:RigMeta)=>void;onSelect:(index:number)=>void}) {
   const asset=useGLTF(publicAsset(character.modelPath));
@@ -94,6 +95,9 @@ export function RigModel({player,snapshot,character,controls,onReady,onSelect}:{
     if(root.current)root.current.userData.presentationPrepared=transition.done;
   });
   return <group ref={root} name={`avatar-${player.id}`} userData={identity}>
+    {['igor','ana','rogerio'].includes(character.id)&&new URLSearchParams(location.search).get('socialReactions')!=='0'&&new URLSearchParams(location.search).get('igorReactions')!=='0'&&
+      <Suspense fallback={null}><CharacterReactions mesh={rig.meshes[0]} source={asset.scene} head={head} playerId={player.id} characterId={character.id} name={character.name}
+        snapshot={snapshot} publicHandCount={player.hand.length}/></Suspense>}
     <group ref={placement} position={initialPosition} rotation={character.placement.rotation.map((n,i)=>(n+(i===1?controls.yaw:0))*Math.PI/180) as [number,number,number]} scale={controls.scale}>
       <primitive object={rig.scene} dispose={null}/>
       {RigSkeleton&&controls.bonesVisible&&<Suspense fallback={null}><RigSkeleton rig={rig} selected={controls.selected} onSelect={onSelect}/></Suspense>}

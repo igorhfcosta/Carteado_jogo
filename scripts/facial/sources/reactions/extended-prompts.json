@@ -1,0 +1,20 @@
+[
+  {
+    "id": "veryHappy",
+    "file": "happy.png",
+    "prompt": "Use case: precise-object-edit / identity-preserve. This is an orthographic base-color render of Igor for editing a 3D game's UV texture. Preserve EXACT framing, pixel alignment, orange skin, curls, ears, earring, nose, moustache, goatee and original white tooth region/outline. Do not change the head silhouette, nose, lighting, camera, or crop. No new white eyeballs or iris. Modify ONLY eyebrows, eyes/eyelids and small skin creases at mouth corners. Keep the original teeth and facial hair intact. No duplicate facial features. Square output matching input. Use the approved happy expression as the base. Create VERY HAPPY, delighted celebration: more joyful than this happy base, both eyes squeezed into upward joyful curved crescents, gently elevated eyebrow outer ends, lifted cheek creases and a slightly more exuberant reading at the smile corners. Keep the original tooth silhouette and moustache exactly unchanged. Eyes must look joyfully smiling, distinct from a sleepy blink: use clear upward arches / happy squint. No tears, no extreme open mouth or manic grin. Readable at small game-camera scale.",
+    "generatedPath": "C:\\Users\\iguin\\.codex\\generated_images\\01a15be7-74c7-7aa0-b1b4-dbe7f0f14886\\exec-af5edc5f-ee80-4df8-9d70-e31fe9b6ab4a.png"
+  },
+  {
+    "id": "confused",
+    "file": "canonical-reference.png",
+    "prompt": "Use case: precise-object-edit / identity-preserve. This is an orthographic base-color render of Igor for editing a 3D game's UV texture. Preserve EXACT framing, pixel alignment, orange skin, curls, ears, earring, nose, moustache, goatee and original white tooth region/outline. Do not change the head silhouette, nose, lighting, camera, or crop. No new white eyeballs or iris. Modify ONLY eyebrows, eyes/eyelids and small skin creases at mouth corners. Keep the original teeth and facial hair intact. No duplicate facial features. Square output matching input. Create a clearly CONFUSED / hesitant reaction, distinct from concentration. Strong but gentle asymmetry: one brow raised high toward its inner end, the other angled low, one black oval eye wide while the other has a partly lowered questioning upper eyelid. Slight quizzical tension at one smile corner; preserve teeth. Do not tilt or move the head. Do not make both eyes focused and equally narrowed like a thoughtful expression. The doubt should read at small game-camera scale.",
+    "generatedPath": "C:\\Users\\iguin\\.codex\\generated_images\\01a15be7-74c7-7aa0-b1b4-dbe7f0f14886\\exec-d0fbbe79-c9bd-4781-b949-3d01976f5e8e.png"
+  },
+  {
+    "id": "sad",
+    "file": "canonical-reference.png",
+    "prompt": "Use case: precise-object-edit / identity-preserve. This is an orthographic base-color render of Igor for editing a 3D game's UV texture. Preserve EXACT framing, pixel alignment, orange skin, curls, ears, earring, nose, moustache, goatee and original white tooth region/outline. Do not change the head silhouette, nose, lighting, camera, or crop. No new white eyeballs or iris. Modify ONLY eyebrows, eyes/eyelids and small skin creases at mouth corners. Keep the original teeth and facial hair intact. No duplicate facial features. Square output matching input. Create a gently SAD / disappointed reaction: brows raised at their inner ends and sloping down at the outer ends, eyes downcast with soft drooping upper lids, small downward creases at the mouth corners to reduce the cheerful reading. Retain the same original teeth and moustache — do not try to close this character's geometrically smiling mouth. No tears, no crying, no exaggerated wrinkles. Most of the sadness should be conveyed by eyebrows and eyes, readable at small scale. Preserve exact positions of eyes and mouth.",
+    "generatedPath": "C:\\Users\\iguin\\.codex\\generated_images\\01a15be7-74c7-7aa0-b1b4-dbe7f0f14886\\exec-b264f354-8722-4412-a6da-397051de2422.png"
+  }
+]

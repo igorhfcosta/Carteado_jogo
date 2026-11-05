@@ -1,0 +1,41 @@
+{
+  "modelSha256": "83a76d92d51ff965067c1d22187afb9d394bd83908e2092b1c3e8c2d99bb4f77",
+  "originalAtlasSha256": "2bbd901d3d56607e93bc784ae726a6c562fda2b50bfe44a652c8d11434f18c2a",
+  "approvedClosedSha256": "d9b03d73a96625bddc450925ce48a772a82df5a1a15a5b3cbc7214697594d0ed",
+  "dimensions": [
+    2048,
+    2048
+  ],
+  "variants": {
+    "veryHappy": {
+      "filename": "very-happy.png",
+      "changedPixels": 35879,
+      "maskPixels": 37700,
+      "colorCorrection": [
+        2.0,
+        2.0,
+        0.0
+      ]
+    },
+    "confused": {
+      "filename": "confused.png",
+      "changedPixels": 35134,
+      "maskPixels": 37700,
+      "colorCorrection": [
+        0.0,
+        1.0,
+        0.0
+      ]
+    },
+    "sad": {
+      "filename": "sad.png",
+      "changedPixels": 35370,
+      "maskPixels": 37700,
+      "colorCorrection": [
+        -1.0,
+        0.0,
+        0.0
+      ]
+    }
+  }
+}

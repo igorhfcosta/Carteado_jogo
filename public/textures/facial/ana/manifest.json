@@ -1,0 +1,54 @@
+{
+  "modelSha256": "859eac5746a822bf9a30c60770cd73ba3eab186e71ef93a5fea4afc23e38fd15",
+  "profile": {
+    "cy": 0.87,
+    "eyes": [
+      [
+        -0.0312,
+        0.8736
+      ],
+      [
+        0.0243,
+        0.882
+      ]
+    ],
+    "brows": [
+      [
+        -0.037,
+        0.904
+      ],
+      [
+        0.024,
+        0.913
+      ]
+    ],
+    "mouth": 0.825,
+    "front": 0.058
+  },
+  "variants": {
+    "happy": {
+      "changedPixels": 19635
+    },
+    "veryHappy": {
+      "changedPixels": 19361
+    },
+    "thinking": {
+      "changedPixels": 19494
+    },
+    "confused": {
+      "changedPixels": 19770
+    },
+    "surprised": {
+      "changedPixels": 19420
+    },
+    "frustrated": {
+      "changedPixels": 19291
+    },
+    "sad": {
+      "changedPixels": 19401
+    },
+    "closed": {
+      "changedPixels": 5544
+    }
+  }
+}

@@ -29,6 +29,8 @@ import {useRef,type RefObject} from 'react';
 import {HumanPlayer} from './human/HumanPlayer';
 import {preloadTableCharacters} from './players/characterAssets';
 import {PreparedCharacterAssets} from './players/PreparedCharacterAssets';
+import {lazy} from 'react';
+const SocialReactions=lazy(()=>import('./facial/SocialReactions'));
 
 type Props = {
   handZone?:RefObject<HTMLElement|null>;
@@ -60,6 +62,8 @@ export const GameScene = memo(function GameScene({ handZone, characterSync, stat
       <color attach="background" args={["#191612"]} />
 
       <RenderMonitor />
+      {new URLSearchParams(location.search).get('socialReactions')!=='0'&&new URLSearchParams(location.search).get('igorReactions')!=='0'&&
+        <Suspense fallback={null}><SocialReactions state={state} sync={characterSync}/></Suspense>}
       <GameCamera focusDice={diceStage !== "hidden" && diceStage !== "resolved"} />
       <Lighting />
       <Suspense fallback={<Html center><span className="scene-caption">{text.loading}</span></Html>}>

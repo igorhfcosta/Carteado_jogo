@@ -1,0 +1,10 @@
+﻿.reaction-bubble-position{position:fixed;top:0;left:0;z-index:13;width:max-content;min-width:64px;max-width:min(240px,calc(100vw - 24px));pointer-events:none;visibility:hidden;will-change:transform,opacity}
+.igor-reaction-bubble{position:relative;box-sizing:border-box;width:max-content;min-width:64px;max-width:min(240px,calc(100vw - 24px));padding:10px 15px;border:3px solid #55306e;border-radius:24px 24px 23px 12px;background:#fcf3ff;color:#412052;box-shadow:3px 4px 0 #28143240;font:800 16px/1.2 "Trebuchet MS",system-ui,sans-serif;text-align:center;white-space:normal;word-break:normal;overflow-wrap:normal;hyphens:none;pointer-events:none;animation:reaction-bubble-appear 140ms ease-out both}
+.igor-reaction-bubble:after{content:"";position:absolute;left:var(--tail-x,24px);bottom:-9px;width:12px;height:12px;background:#fcf3ff;border-right:3px solid #55306e;border-bottom:3px solid #55306e;transform:rotate(45deg);border-bottom-right-radius:3px}
+[data-side=top]>.igor-reaction-bubble:after{bottom:auto;top:-9px;transform:rotate(225deg)}
+[data-side=left]>.igor-reaction-bubble:after{left:-9px;top:var(--tail-y,14px);bottom:auto;transform:rotate(135deg)}
+[data-side=right]>.igor-reaction-bubble:after{left:auto;right:-9px;top:var(--tail-y,14px);bottom:auto;transform:rotate(-45deg)}
+.igor-reaction-bubble[data-symbol=true]{min-width:60px;font-size:24px;letter-spacing:1px;padding:7px 13px}
+@keyframes reaction-bubble-appear{from{opacity:0;scale:.94}to{opacity:1;scale:1}}
+@media(max-width:600px){.reaction-bubble-position,.igor-reaction-bubble{max-width:min(210px,calc(100vw - 24px))}.igor-reaction-bubble{font-size:15px;padding:9px 12px}.igor-reaction-bubble[data-symbol=true]{font-size:22px}}
+@media(prefers-reduced-motion:reduce){.igor-reaction-bubble{animation:none}}
